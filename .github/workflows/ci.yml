@@ -1,0 +1,87 @@
+# SPDX-FileCopyrightText: bk <jeon@bokwang.dev>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend lint and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run stylelint
+      - run: npm run build
+
+  php:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Nextcloud 31 supports PHP 8.1 to 8.4
+        php: ['8.1', '8.4']
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer
+
+      - run: composer install --no-interaction --prefer-dist
+      - run: composer run lint
+      - run: composer run cs:check
+      - run: composer run psalm
+      - run: composer run test:unit
+
+  info-xml:
+    name: info.xml schema
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Validate appinfo/info.xml
+        run: |
+          sudo apt-get install -y --no-install-recommends libxml2-utils
+          curl -sSfL -o info.xsd https://raw.githubusercontent.com/nextcloud/appstore/master/nextcloudappstore/api/v1/release/info.xsd
+          xmllint --noout --schema info.xsd appinfo/info.xml
+
+  package:
+    name: Installable archive
+    needs: [frontend, php, info-xml]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: make appstore
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: hwpviewerapp
+          path: build/artifacts/hwpviewerapp.tar.gz
+          retention-days: 30

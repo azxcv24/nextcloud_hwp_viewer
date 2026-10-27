@@ -1,12 +1,12 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: Hwp Viewer App
+Upstream-Name: HWP Viewer
 Upstream-Contact: bk <jeon@bokwang.dev>
-Source: https://github.com/nextcloud/profiler
+Source: https://github.com/azxcv24/nextcloud_hwp_viewer
 
 Files: package-lock.json package.json composer.json composer.lock
 Copyright: bk <jeon@bokwang.dev>
 License: AGPL-3.0-or-later
 
 Files: l10n/*.js l10n/*.json
-Copyright: Nextcloud translators <https://www.transifex.com/nextcloud/>
+Copyright: bk <jeon@bokwang.dev>
 License: AGPL-3.0-or-later
