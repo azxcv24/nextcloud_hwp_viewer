@@ -51,7 +51,10 @@ jobs:
       - run: composer install --no-interaction --prefer-dist
       - run: composer run lint
       - run: composer run cs:check
-      - run: composer run psalm
+      # Static analysis targets PHP 8.1 (see psalm.xml), one run is enough.
+      # The psalm 6 phar also crashes on PHP 8.4 (array_any polyfill).
+      - if: matrix.php == '8.1'
+        run: composer run psalm
       - run: composer run test:unit
 
   info-xml:
