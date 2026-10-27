@@ -171,8 +171,11 @@ docker exec -u www-data nc php occ app:enable hwpviewerapp
 
 ### 릴리스
 
-1. `appinfo/info.xml` 과 `package.json` 의 버전을 올립니다.
-2. 같은 버전으로 태그를 만들어 푸시합니다: `git tag v0.1.0 && git push origin v0.1.0`
+1. `appinfo/info.xml` 과 `package.json` 의 버전을 올려 `main` 에 반영합니다.
+2. 다음 중 하나로 릴리스를 시작합니다.
+   - GitHub 저장소의 **Actions → Release → Run workflow** 버튼 (`main` 선택).
+     `info.xml` 의 버전으로 `v0.1.0` 같은 태그를 자동으로 만듭니다.
+   - 또는 직접 태그를 푸시: `git tag v0.1.0 && git push origin v0.1.0`
 3. GitHub Actions가 `hwpviewerapp.tar.gz` 를 빌드해 Releases 에 올립니다.
 
 ## 라이선스
