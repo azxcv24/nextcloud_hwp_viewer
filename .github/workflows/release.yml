@@ -2,12 +2,15 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 name: Release
 
-# Push a tag like v0.1.0 (matching <version> in appinfo/info.xml) to publish
-# a GitHub release with the installable hwpviewerapp.tar.gz attached.
+# Publishes a GitHub release named after <version> in appinfo/info.xml, with
+# the installable hwpviewerapp.tar.gz attached. Start it either way:
+# - Actions tab > Release > Run workflow (creates the tag, e.g. v0.1.0)
+# - push a tag that matches the version: git tag v0.1.0 && git push origin v0.1.0
 on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -18,13 +21,16 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - name: Check that the tag matches the app version
+      - name: Read the app version
+        id: version
         run: |
           version=$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' appinfo/info.xml)
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "Tag $GITHUB_REF_NAME does not match version $version in appinfo/info.xml"
+          tag="v$version"
+          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF_NAME" != "$tag" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in appinfo/info.xml"
             exit 1
           fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@v6
         with:
@@ -36,6 +42,20 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          gh release create "$GITHUB_REF_NAME" build/artifacts/hwpviewerapp.tar.gz \
-            --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          cat > release-notes.md <<'EOF'
+          ## 설치
+
+          1. 아래 `hwpviewerapp.tar.gz` 를 받습니다.
+          2. Nextcloud 서버의 `custom_apps` 폴더에 압축을 풉니다.
+             `tar -xzf hwpviewerapp.tar.gz -C /var/www/nextcloud/custom_apps/`
+          3. 앱을 켭니다: `sudo -u www-data php occ app:enable hwpviewerapp`
+
+          Nextcloud 31 ~ 35 를 지원합니다. 자세한 내용은 README 를 참고하세요.
+          EOF
+          gh release create "$TAG" build/artifacts/hwpviewerapp.tar.gz \
+            --title "$TAG" \
+            --target "$GITHUB_SHA" \
+            --notes-file release-notes.md \
+            --generate-notes
