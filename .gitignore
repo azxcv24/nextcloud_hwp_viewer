@@ -2,8 +2,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 .idea
 *.iml
+.vscode/
 /vendor/
 /build/
 node_modules/
 /.php_cs.cache
-js/*hot-update.*
+/.php-cs-fixer.cache
+/.phpunit.cache/
+.phpunit.result.cache
+# Built by `npm run build`, shipped in the release archive
+/js/

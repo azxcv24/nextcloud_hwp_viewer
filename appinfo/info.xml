@@ -1,27 +1,44 @@
 <?xml version="1.0"?>
-<info xmlns:xsi= "http://www.w3.org/2001/XMLSchema-instance"
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
     <!--
     SPDX-FileCopyrightText: bk <jeon@bokwang.dev>
     SPDX-License-Identifier: CC0-1.0
     -->
     <id>hwpviewerapp</id>
-    <name>Hwp Viewer App</name>
-    <summary>hwp viewer</summary>
-    <description><![CDATA[hwpviewer]]></description>
-    <version>0.0.1</version>
+    <name>HWP Viewer</name>
+    <summary>View Hangul (HWP/HWPX) documents directly in Nextcloud</summary>
+    <description><![CDATA[Open Hancom Hangul word processor documents (`.hwp`, `.hwpx`) right inside the Nextcloud Files app.
+
+- Click a `.hwp` or `.hwpx` file to view it in the built-in viewer
+- Rendering happens entirely in your browser with [rhwp](https://github.com/edwardkim/rhwp) (Rust + WebAssembly). No document is sent to an external service.
+- Works for files in your own storage and for public share links
+- Password-protected documents are supported
+
+한글(HWP/HWPX) 문서를 Nextcloud 파일 앱에서 바로 열어 볼 수 있습니다. 문서는 브라우저 안에서만 렌더링되며 외부 서버로 전송되지 않습니다.
+
+"한글", "한컴", "HWP", "HWPX" are registered trademarks of Hancom Inc. This app is not affiliated with or endorsed by Hancom Inc.]]></description>
+    <version>0.1.0</version>
     <licence>agpl</licence>
-    <author mail="jeon@bokwang.dev" >bk</author>
+    <author mail="jeon@bokwang.dev">bk</author>
     <namespace>HwpViewerApp</namespace>
+    <category>files</category>
     <category>office</category>
-    <bugs>http://two4.de</bugs>
+    <website>https://github.com/azxcv24/nextcloud_hwp_viewer</website>
+    <bugs>https://github.com/azxcv24/nextcloud_hwp_viewer/issues</bugs>
+    <repository type="git">https://github.com/azxcv24/nextcloud_hwp_viewer.git</repository>
     <dependencies>
-        <nextcloud min-version="27" max-version="27"/>
+        <nextcloud min-version="31" max-version="35"/>
     </dependencies>
-    <navigations>
-        <navigation>
-            <name>Hwp Viewer App</name>
-            <route>hwpviewerapp.page.index</route>
-        </navigation>
-    </navigations>
+    <repair-steps>
+        <post-migration>
+            <step>OCA\HwpViewerApp\Migration\RegisterMimeTypes</step>
+        </post-migration>
+        <install>
+            <step>OCA\HwpViewerApp\Migration\RegisterMimeTypes</step>
+        </install>
+        <uninstall>
+            <step>OCA\HwpViewerApp\Migration\UnregisterMimeTypes</step>
+        </uninstall>
+    </repair-steps>
 </info>
