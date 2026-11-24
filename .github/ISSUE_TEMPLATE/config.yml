@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: bk <jeon@bokwang.dev>
+# SPDX-License-Identifier: CC0-1.0
+blank_issues_enabled: true
+contact_links:
+  - name: 보안 취약점 / Security vulnerability
+    url: https://github.com/azxcv24/nextcloud_hwp_viewer/security/advisories/new
+    about: 보안 문제는 비공개로 신고해 주세요 / Please report security issues privately
+  - name: 렌더링 엔진 rhwp / The rhwp renderer
+    url: https://github.com/edwardkim/rhwp/issues
+    about: 글자 배치나 표 모양 같은 렌더링 자체의 문제 / Layout and rendering problems of the HWP engine itself

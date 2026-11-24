@@ -69,9 +69,16 @@ jobs:
           curl -sSfL -o info.xsd https://raw.githubusercontent.com/nextcloud/appstore/master/nextcloudappstore/api/v1/release/info.xsd
           xmllint --noout --schema info.xsd appinfo/info.xml
 
+  reuse:
+    name: REUSE licensing
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: pipx run reuse lint
+
   package:
     name: Installable archive
-    needs: [frontend, php, info-xml]
+    needs: [frontend, php, info-xml, reuse]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

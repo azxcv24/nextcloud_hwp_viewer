@@ -5,6 +5,13 @@ SPDX-License-Identifier: CC0-1.0
 
 # HWP Viewer — Nextcloud 한글 문서 뷰어
 
+[![CI](https://github.com/azxcv24/nextcloud_hwp_viewer/actions/workflows/ci.yml/badge.svg)](https://github.com/azxcv24/nextcloud_hwp_viewer/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/azxcv24/nextcloud_hwp_viewer)](https://github.com/azxcv24/nextcloud_hwp_viewer/releases/latest)
+[![Nextcloud 31-35](https://img.shields.io/badge/Nextcloud-31%20~%2035-0082c9)](https://nextcloud.com)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue)](LICENSE)
+
+**한국어** | [English](README.en.md)
+
 Nextcloud 파일 앱에서 한글 문서(`.hwp`, `.hwpx`)를 클릭하면 바로 열어 볼 수 있게 해 주는 Nextcloud 앱입니다.
 렌더링은 [rhwp](https://github.com/edwardkim/rhwp)(Rust + WebAssembly)로 **브라우저 안에서만** 이뤄지므로, 문서가 외부 서버로 전송되지 않습니다.
 
@@ -21,11 +28,13 @@ Nextcloud 파일 앱에서 한글 문서(`.hwp`, `.hwpx`)를 클릭하면 바로
 - 한국어 번역 포함
 - 파일 목록에 문서 아이콘 표시
 
-![수식이 포함된 문서](screenshots/viewer-equations.png)
+![표가 많은 문서](screenshots/viewer-tables.png)
+
+![파일 목록에 표시된 HWP 파일](screenshots/files.png)
 
 ## 요구 사항
 
-- Nextcloud **31 ~ 35** (31.0.14, 35.0.2에서 테스트)
+- Nextcloud **31 ~ 35** (31.0.14, 35.0.2, 35.0.3에서 테스트)
 - Nextcloud 기본 앱인 **Viewer** 앱이 켜져 있을 것 (기본값)
 - WebAssembly를 지원하는 최신 브라우저 (Chrome, Edge, Firefox, Safari)
 
@@ -36,12 +45,11 @@ Nextcloud 파일 앱에서 한글 문서(`.hwp`, `.hwpx`)를 클릭하면 바로
 
 ### 방법 1: 빌드된 파일로 설치 (권장)
 
-1. 빌드된 `hwpviewerapp.tar.gz` 를 받습니다.
-   - 릴리스가 있다면 GitHub **Releases** 에서 받습니다.
-   - 또는 GitHub **Actions → CI** 실행 결과의 `hwpviewerapp` 아티팩트를 받습니다 (zip 안에 tar.gz가 들어 있습니다).
+1. [Releases](https://github.com/azxcv24/nextcloud_hwp_viewer/releases/latest) 에서 최신 `hwpviewerapp.tar.gz` 를 받습니다.
 2. Nextcloud 서버의 `custom_apps`(또는 `apps`) 폴더에 압축을 풉니다.
 
    ```bash
+   curl -LO https://github.com/azxcv24/nextcloud_hwp_viewer/releases/latest/download/hwpviewerapp.tar.gz
    tar -xzf hwpviewerapp.tar.gz -C /var/www/nextcloud/custom_apps/
    chown -R www-data:www-data /var/www/nextcloud/custom_apps/hwpviewerapp
    ```
@@ -171,16 +179,26 @@ docker exec -u www-data nc php occ app:enable hwpviewerapp
 
 ### 릴리스
 
-1. `appinfo/info.xml` 과 `package.json` 의 버전을 올려 `main` 에 반영합니다.
+1. `appinfo/info.xml` 과 `package.json` 의 버전을 올리고 `CHANGELOG.md` 를 정리해 `main` 에 반영합니다.
 2. 다음 중 하나로 릴리스를 시작합니다.
    - GitHub 저장소의 **Actions → Release → Run workflow** 버튼 (`main` 선택).
      `info.xml` 의 버전으로 `v0.1.0` 같은 태그를 자동으로 만듭니다.
    - 또는 직접 태그를 푸시: `git tag v0.1.0 && git push origin v0.1.0`
 3. GitHub Actions가 `hwpviewerapp.tar.gz` 를 빌드해 Releases 에 올립니다.
 
+## 버그 신고와 기여
+
+- 버그나 제안은 [Issues](https://github.com/azxcv24/nextcloud_hwp_viewer/issues) 에 남겨 주세요.
+  문서가 잘못 보이는 경우 Nextcloud 버전, 브라우저, 화면 캡처를 함께 알려 주시면 좋습니다.
+  **개인정보나 기밀이 담긴 문서는 올리지 마세요.**
+- 렌더링(글자 배치, 표 모양 등) 자체의 문제는 [rhwp](https://github.com/edwardkim/rhwp/issues) 쪽 문제일 수 있습니다.
+- 보안 문제는 공개 이슈 대신 [보안 정책](SECURITY.md)에 따라 알려 주세요.
+- 변경 이력은 [CHANGELOG.md](CHANGELOG.md) 에 있습니다.
+- Pull Request 를 환영합니다. 올리기 전에 위 **개발** 항목의 검사 명령을 실행해 주세요.
+
 ## 라이선스
 
-- 이 앱: [AGPL-3.0-or-later](LICENSES/AGPL-3.0-or-later.txt)
+- 이 앱: [AGPL-3.0-or-later](LICENSE)
 - 함께 배포되는 [rhwp](https://github.com/edwardkim/rhwp) (`@rhwp/core`): MIT License, Copyright (c) 2025-2026 Edward Kim.
   설치 파일의 `js/rhwp.LICENSE.txt` 에 원문이 들어 있습니다. rhwp가 포함한 Rust 크레이트의 라이선스는
   [THIRD_PARTY_LICENSES.md](https://github.com/edwardkim/rhwp/blob/main/THIRD_PARTY_LICENSES.md) 를 참고하세요.
