@@ -3,152 +3,241 @@ SPDX-FileCopyrightText: bk <jeon@bokwang.dev>
 SPDX-License-Identifier: CC0-1.0
 -->
 
-# HWP Viewer — Nextcloud 한글 문서 뷰어
+<div align="center">
+
+<img src="docs/logo.svg" width="96" alt="HWP Viewer 로고">
+
+# HWP Viewer for Nextcloud
+
+**Nextcloud에서 한글 문서(`.hwp`, `.hwpx`)를 클릭 한 번으로 바로 여는 뷰어 앱**
 
 [![CI](https://github.com/azxcv24/nextcloud_hwp_viewer/actions/workflows/ci.yml/badge.svg)](https://github.com/azxcv24/nextcloud_hwp_viewer/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/azxcv24/nextcloud_hwp_viewer)](https://github.com/azxcv24/nextcloud_hwp_viewer/releases/latest)
-[![Nextcloud 31-35](https://img.shields.io/badge/Nextcloud-31%20~%2035-0082c9)](https://nextcloud.com)
+[![Nextcloud 31-35](https://img.shields.io/badge/Nextcloud-31%20~%2035-0082c9?logo=nextcloud&logoColor=white)](#호환성)
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue)](LICENSE)
+[![REUSE](https://img.shields.io/badge/REUSE-compliant-green)](https://reuse.software)
 
 **한국어** | [English](README.en.md)
 
-Nextcloud 파일 앱에서 한글 문서(`.hwp`, `.hwpx`)를 클릭하면 바로 열어 볼 수 있게 해 주는 Nextcloud 앱입니다.
-렌더링은 [rhwp](https://github.com/edwardkim/rhwp)(Rust + WebAssembly)로 **브라우저 안에서만** 이뤄지므로, 문서가 외부 서버로 전송되지 않습니다.
+<img src="docs/demo.gif" width="860" alt="파일 목록에서 HWP 문서를 열고 스크롤·확대하는 모습">
 
-![HWP 문서를 연 화면](screenshots/viewer.png)
+</div>
+
+## 왜 만들었나요?
+
+학교, 관공서, 공공기관에서 주고받는 문서는 대부분 한글(HWP) 파일입니다.
+그런데 Nextcloud에는 HWP 미리보기가 없어서, 내용을 확인하려면 파일을 내려받아 한글 프로그램이 깔린 PC에서 열어야 했습니다.
+
+이 앱은 Nextcloud 파일 목록에서 HWP 파일을 클릭하면 **브라우저 안에서 바로** 문서를 보여 줍니다.
+렌더링은 Rust로 작성된 오픈소스 HWP 엔진 [rhwp](https://github.com/edwardkim/rhwp)를 WebAssembly로 실행해서 처리합니다.
+문서는 **외부 서버로 전송되지 않습니다.**
 
 ## 주요 기능
 
-- 파일 목록에서 `.hwp` / `.hwpx` 파일을 클릭하면 Nextcloud 기본 뷰어 안에서 바로 열림
-- 표, 이미지, 수식, 다단, 머리말/꼬리말 렌더링 (rhwp 지원 범위)
-- 쪽 이동(이전/다음, 쪽 번호 입력), 확대/축소, 너비에 맞춤, `Ctrl` + 휠 확대
-- 암호가 설정된 문서: 암호 입력 후 열기
-- 공개 공유 링크(파일/폴더)에서도 동작
-- 큰 문서도 화면에 보이는 쪽만 그려서 가볍게 동작
-- 한국어 번역 포함
-- 파일 목록에 문서 아이콘 표시
+| | |
+|---|---|
+| 📄 **바로 보기** | 파일 목록에서 `.hwp` / `.hwpx` 클릭 → Nextcloud 기본 뷰어에서 열림 |
+| 🧩 **충실한 렌더링** | 표, 이미지, 수식, 다단, 머리말/꼬리말, 각주 (rhwp 지원 범위) |
+| 🔍 **보기 도구** | 이전/다음 쪽, 쪽 번호 입력, 확대/축소, 너비에 맞춤, `Ctrl` + 휠 확대 |
+| 🔒 **암호 문서** | 암호가 설정된 HWP/HWPX 문서는 암호를 입력해서 열기 |
+| 🔗 **공유 링크** | 공개 공유 링크(파일·폴더)로 받은 사람도 바로 열람 |
+| ⚡ **가벼운 동작** | 화면에 보이는 쪽만 그리고, 렌더러는 처음 열 때 한 번만 내려받음 |
+| 🛡️ **보안** | WebAssembly 실행 권한(CSP)을 뷰어가 뜨는 페이지에만 최소로 추가 |
+| 🇰🇷 **한국어** | 한국어 번역 포함, 파일 목록에 문서 아이콘 표시 |
 
-![표가 많은 문서](screenshots/viewer-tables.png)
+## 스크린샷
 
-![파일 목록에 표시된 HWP 파일](screenshots/files.png)
-
-## 요구 사항
-
-- Nextcloud **31 ~ 35** (31.0.14, 35.0.2, 35.0.3에서 테스트)
-- Nextcloud 기본 앱인 **Viewer** 앱이 켜져 있을 것 (기본값)
-- WebAssembly를 지원하는 최신 브라우저 (Chrome, Edge, Firefox, Safari)
+| 표가 많은 문서 | 파일 목록 |
+|---|---|
+| ![표가 많은 문서](screenshots/viewer-tables.png) | ![파일 목록에 표시된 HWP 파일](screenshots/files.png) |
 
 ## 설치
 
-> Nextcloud의 앱 폴더 이름은 **앱 ID와 같은 `hwpviewerapp`** 이어야 합니다.
+> [!IMPORTANT]
+> Nextcloud의 앱 폴더 이름은 앱 ID와 같은 **`hwpviewerapp`** 이어야 합니다.
 > 저장소 이름(`nextcloud_hwp_viewer`) 그대로 두면 Nextcloud가 앱을 인식하지 못합니다.
 
-### 방법 1: 빌드된 파일로 설치 (권장)
-
-1. [Releases](https://github.com/azxcv24/nextcloud_hwp_viewer/releases/latest) 에서 최신 `hwpviewerapp.tar.gz` 를 받습니다.
-2. Nextcloud 서버의 `custom_apps`(또는 `apps`) 폴더에 압축을 풉니다.
-
-   ```bash
-   curl -LO https://github.com/azxcv24/nextcloud_hwp_viewer/releases/latest/download/hwpviewerapp.tar.gz
-   tar -xzf hwpviewerapp.tar.gz -C /var/www/nextcloud/custom_apps/
-   chown -R www-data:www-data /var/www/nextcloud/custom_apps/hwpviewerapp
-   ```
-
-3. 앱을 켭니다. (관리자 화면의 **앱** 메뉴에서 켜도 됩니다)
-
-   ```bash
-   sudo -u www-data php occ app:enable hwpviewerapp
-   ```
-
-Docker(공식 `nextcloud` 이미지)를 쓰는 경우:
+### 릴리스 파일로 설치 (권장)
 
 ```bash
+cd /var/www/nextcloud/custom_apps
+curl -LO https://github.com/azxcv24/nextcloud_hwp_viewer/releases/latest/download/hwpviewerapp.tar.gz
+tar -xzf hwpviewerapp.tar.gz && rm hwpviewerapp.tar.gz
+chown -R www-data:www-data hwpviewerapp
+sudo -u www-data php /var/www/nextcloud/occ app:enable hwpviewerapp
+```
+
+압축을 푼 뒤 관리자 화면의 **앱** 메뉴에서 켜도 됩니다.
+
+<details>
+<summary>Docker(공식 <code>nextcloud</code> 이미지)에서 설치</summary>
+
+```bash
+curl -LO https://github.com/azxcv24/nextcloud_hwp_viewer/releases/latest/download/hwpviewerapp.tar.gz
+tar -xzf hwpviewerapp.tar.gz
 docker cp hwpviewerapp nextcloud:/var/www/html/custom_apps/
 docker exec nextcloud chown -R www-data:www-data /var/www/html/custom_apps/hwpviewerapp
 docker exec -u www-data nextcloud php occ app:enable hwpviewerapp
 ```
 
-### 방법 2: 소스에서 빌드
+</details>
 
-Node.js 22 와 npm 이 필요합니다.
+<details>
+<summary>소스에서 빌드해서 설치</summary>
+
+Node.js 22와 npm이 필요합니다.
 
 ```bash
 cd /var/www/nextcloud/custom_apps
 git clone https://github.com/azxcv24/nextcloud_hwp_viewer.git hwpviewerapp
 cd hwpviewerapp
-npm ci
-npm run build          # js/ 폴더가 만들어집니다
-sudo -u www-data php occ app:enable hwpviewerapp
+npm ci && npm run build      # js/ 폴더가 만들어집니다
+sudo -u www-data php /var/www/nextcloud/occ app:enable hwpviewerapp
 ```
 
-`make appstore` 를 실행하면 설치용 `build/artifacts/hwpviewerapp.tar.gz` 를 직접 만들 수 있습니다.
+`make package` 를 실행하면 설치용 `build/artifacts/hwpviewerapp.tar.gz` 를 직접 만들 수 있습니다.
+
+</details>
+
+## 호환성
+
+| Nextcloud | 상태 |
+|-----------|------|
+| 31 | ✅ 지원 (31.0.14에서 테스트) |
+| 32 ~ 34 | ✅ 지원 (31·35와 같은 Viewer API) |
+| 35 | ✅ 지원 (35.0.2, 35.0.3에서 테스트) |
+| 36 | ⏳ 준비 중 (Viewer 연동 방식 변경 예정) |
+
+브라우저는 WebAssembly를 지원하는 최신 Chrome, Edge, Firefox, Safari에서 동작합니다.
+Nextcloud 기본 앱인 **Viewer** 가 켜져 있어야 합니다(기본값).
 
 ## 동작 방식
 
-| 부분 | 하는 일 |
-|------|---------|
-| `lib/Listener/LoadViewerListener.php` | Viewer 앱이 뜨는 페이지(파일, 공유 링크 등)에 이 앱의 스크립트를 추가 |
-| `src/main.js` | Viewer에 HWP MIME 타입용 핸들러 등록 |
-| `src/views/HwpViewer.vue` | 파일을 WebDAV로 내려받아 rhwp로 각 쪽을 `<canvas>`에 그림 |
-| `lib/Listener/CspListener.php` | WebAssembly 실행에 필요한 CSP `'wasm-unsafe-eval'` 을 **뷰어가 있는 페이지에만** 추가 |
-| `lib/MimeType/*`, `lib/Migration/*` | 설치 시 `.hwp`/`.hwpx` MIME 타입 등록, 제거 시 원복 |
+### 파일을 열 때 (브라우저)
 
-12 MB 정도인 WebAssembly 파일(`js/hwpviewerapp-rhwp_bg.wasm`)은 HWP 파일을 처음 열 때만 내려받습니다.
-일반 페이지 로딩에는 약 150 KB의 작은 스크립트만 추가됩니다.
+```mermaid
+sequenceDiagram
+    actor U as 사용자
+    participant V as Nextcloud Viewer
+    participant H as HWP Viewer (Vue 컴포넌트)
+    participant N as Nextcloud 서버
+    participant R as rhwp (WebAssembly)
 
-### MIME 타입 등록
+    U->>V: .hwp 파일 클릭
+    V->>H: 등록된 HWP 핸들러 표시
+    par 동시에
+        H->>N: WebDAV로 파일 내려받기
+    and
+        H->>R: 렌더러 로드 (처음 한 번, 이후 브라우저 캐시)
+    end
+    H->>R: 문서 열기 (암호 문서는 암호 입력 후)
+    R-->>H: 쪽 수, 쪽 크기
+    loop 화면에 보이는 쪽만, 한 프레임에 한 쪽씩
+        H->>R: 쪽을 canvas에 그리기
+    end
+```
 
-Nextcloud는 기본적으로 `.hwp` 확장자를 모르기 때문에 이 앱이 설치될 때 다음 작업을 합니다.
+### 서버 쪽 (PHP)
 
-1. `config/mimetypemapping.json` 에 추가 (이미 관리자가 정한 값이 있으면 그대로 둠)
+```mermaid
+flowchart TB
+    subgraph install["설치 / 제거"]
+        direction LR
+        RM["RegisterMimeTypes<br/>UnregisterMimeTypes"] --> CF["config/mimetypemapping.json<br/>config/mimetypealiases.json"]
+        RM --> FC[("기존 파일의<br/>MIME 타입 갱신")]
+    end
+    subgraph page["Viewer가 있는 페이지 요청"]
+        direction LR
+        LV(["LoadViewer 이벤트"]) --> LL["LoadViewerListener<br/>뷰어 스크립트 추가"]
+        LL --> PS["ViewerPageState"]
+        PS --> CL["CspListener<br/>wasm-unsafe-eval 허용"]
+    end
+```
 
-   ```json
-   {
-       "hwp": ["application/x-hwp"],
-       "hwpx": ["application/hwp+zip"]
-   }
-   ```
+- **MIME 타입 등록:** Nextcloud는 `.hwp` 확장자를 모르기 때문에, 설치할 때 `.hwp` → `application/x-hwp`, `.hwpx` → `application/hwp+zip` 을 등록하고 문서 아이콘을 지정합니다. 관리자가 이미 정해 둔 값은 건드리지 않고, 앱을 제거하면 이 앱이 추가한 항목만 되돌립니다. `core/` 파일은 수정하지 않아 코드 무결성 검사에 영향이 없습니다.
+- **최소 권한 CSP:** WebAssembly를 실행하려면 페이지 보안 정책에 `'wasm-unsafe-eval'` 이 필요합니다. 이 권한은 뷰어 스크립트가 실제로 들어가는 페이지(파일, 공유 링크 등)에만 붙고, 관리자 설정 같은 다른 페이지에는 붙지 않습니다.
+- **지연 로딩:** 페이지에는 약 150 KB의 스크립트만 추가됩니다. 11 MB(압축 시 4.4 MB) 렌더러는 HWP 파일을 처음 열 때만 받습니다.
 
-2. `config/mimetypealiases.json` 에 문서 아이콘 별칭 추가
+### 기술 스택
 
-   ```json
-   {
-       "application/x-hwp": "x-office/document",
-       "application/hwp+zip": "x-office/document"
-   }
-   ```
-
-3. 이미 저장되어 있던 `.hwp`/`.hwpx` 파일의 MIME 타입 갱신
-
-`occ app:remove hwpviewerapp` 로 앱을 제거하면 이 앱이 추가한 항목만 지우고 기존 파일을 원래대로(`application/octet-stream`) 되돌립니다.
-`core/` 폴더의 파일은 건드리지 않으므로 Nextcloud 코드 무결성 검사에 영향을 주지 않습니다.
+| 영역 | 사용 기술 |
+|------|-----------|
+| 렌더링 엔진 | [rhwp](https://github.com/edwardkim/rhwp) 0.8.7 (Rust → WebAssembly) |
+| 프론트엔드 | Vue 2.7 (Nextcloud Viewer 핸들러), Canvas 2D, IntersectionObserver |
+| 백엔드 | PHP 8.1+, Nextcloud App Framework (이벤트 리스너, repair step) |
+| 빌드 | webpack 5, `@nextcloud/webpack-vue-config` |
+| 품질 | ESLint, Stylelint, PHP-CS-Fixer, Psalm, PHPUnit, REUSE |
+| CI/CD | GitHub Actions (검사·빌드·릴리스 자동화) |
 
 ## 문제 해결
 
-**파일을 클릭하면 열리지 않고 다운로드만 됩니다.**
+<details>
+<summary>파일을 클릭하면 열리지 않고 다운로드만 됩니다</summary>
+
 MIME 타입이 등록되지 않은 경우입니다. `config` 폴더에 쓰기 권한이 없으면 등록에 실패하고 `occ app:enable` 출력에 경고가 나옵니다.
-위의 두 JSON 파일을 직접 만든 뒤 다음 명령으로 기존 파일을 갱신하세요.
+아래 두 파일을 직접 만든 뒤 기존 파일을 갱신하세요.
+
+`config/mimetypemapping.json`
+
+```json
+{
+    "hwp": ["application/x-hwp"],
+    "hwpx": ["application/hwp+zip"]
+}
+```
+
+`config/mimetypealiases.json`
+
+```json
+{
+    "application/x-hwp": "x-office/document",
+    "application/hwp+zip": "x-office/document"
+}
+```
 
 ```bash
 sudo -u www-data php occ maintenance:mimetype:update-db --repair-filecache
 ```
 
-**"HWP 렌더러를 불러올 수 없습니다" 라는 오류가 나옵니다.**
-웹 서버가 `.wasm` 파일을 제공하지 못하는 경우가 대부분입니다. 브라우저 개발자 도구의 네트워크 탭에서 `hwpviewerapp-rhwp_bg.wasm` 요청이 404/403 인지 확인하세요.
+</details>
 
-- Nginx: 최신 [Nextcloud 공식 설정](https://docs.nextcloud.com/server/latest/admin_manual/installation/nginx.html)에는 `wasm` 확장자가 정적 파일 규칙과 `types { application/wasm wasm; }` 에 들어 있습니다. 예전 설정을 쓰고 있다면 추가해 주세요.
-- Apache: Nextcloud 기본 `.htaccess` 가 처리합니다.
-- 리버스 프록시에서 CSP 헤더를 따로 덮어쓰고 있다면 `script-src` 에 `'wasm-unsafe-eval'` 이 필요합니다.
+<details>
+<summary>"HWP 렌더러를 불러올 수 없습니다" 라는 오류가 나옵니다</summary>
 
-**글자 간격이나 줄바꿈이 원본과 조금 다릅니다.**
-한컴 전용 글꼴(함초롬바탕 등)이 컴퓨터에 없으면 비슷한 글꼴로 대체되어 그려집니다. 해당 글꼴이 설치된 컴퓨터에서는 원본에 더 가깝게 보입니다.
+오류 아래에 원인이 함께 표시됩니다.
 
-## 제한 사항
+- **렌더러 파일(.wasm)을 내려받지 못한 경우:** 웹 서버가 `.wasm` 파일을 제공하지 않는 것입니다.
+  최신 [Nextcloud nginx 설정](https://docs.nextcloud.com/server/latest/admin_manual/installation/nginx.html)에는 `wasm` 이 정적 파일 규칙과 `types { application/wasm wasm; }` 에 들어 있습니다. 예전 설정을 쓰고 있다면 추가해 주세요. Apache는 Nextcloud 기본 `.htaccess` 가 처리합니다.
+- **보안 정책(CSP)에 막힌 경우:** 리버스 프록시가 CSP 헤더를 따로 덮어쓰고 있다면 `script-src` 에 `'wasm-unsafe-eval'` 을 허용해 주세요.
 
-- 보기 전용입니다. 편집/저장 기능은 없습니다.
-- 텍스트 선택, 검색, 인쇄는 아직 지원하지 않습니다.
-- 렌더링 품질과 지원 형식(HWP 5.0, HWPX, 일부 HWP 3.0, HWPML)은 rhwp에 따릅니다. DRM 문서는 열 수 없습니다.
-- Nextcloud 36부터는 Viewer 연동 방식이 바뀔 예정이라 아직 지원 목록에 넣지 않았습니다.
+</details>
+
+<details>
+<summary>글자 간격이나 줄바꿈이 원본과 조금 다릅니다</summary>
+
+한컴 전용 글꼴(함초롬바탕 등)이 보는 사람의 컴퓨터에 없으면 비슷한 글꼴로 대체해서 그립니다.
+해당 글꼴이 설치된 컴퓨터에서는 원본에 더 가깝게 보입니다.
+
+</details>
+
+<details>
+<summary>문서가 서버나 외부로 전송되나요?</summary>
+
+아니요. 파일은 원래 저장된 Nextcloud 서버에서 사용자의 브라우저로만 전달되고, 해석과 렌더링은 모두 브라우저 안에서 이뤄집니다.
+외부 서비스나 CDN을 호출하지 않습니다.
+
+</details>
+
+## 로드맵
+
+- [ ] 텍스트 선택과 문서 내 검색
+- [ ] 인쇄 / PDF로 저장
+- [ ] 파일 목록 썸네일 (문서에 들어 있는 미리보기 이미지 활용)
+- [ ] Nextcloud 36 지원 (새 Viewer 핸들러 로딩 방식)
+- [ ] rhwp 0.9 업데이트 — 0.9.1은 수식을 한컴 수식 글꼴 전용 문자로 그리고, 숫자를 한컴 글꼴 폭에 맞춰 좁히기 때문에 한컴 글꼴이 없는 PC에서 깨져 보입니다. 수식용 대체 글꼴을 함께 제공하는 방법을 검토 중입니다.
+- [ ] 한국어 외 번역 추가
+
+아이디어나 요청은 [Issues](https://github.com/azxcv24/nextcloud_hwp_viewer/issues)에 남겨 주세요.
 
 ## 개발
 
@@ -157,6 +246,7 @@ npm ci
 npm run watch          # 소스를 고치면 js/ 를 다시 빌드
 npm run lint           # ESLint
 npm run stylelint      # Stylelint
+npm run notices        # 빌드 결과로 THIRD_PARTY_NOTICES.md 갱신
 
 composer install       # PHP 개발 도구 설치
 composer run cs:check  # 코드 스타일 검사 (composer run cs:fix 로 자동 수정)
@@ -164,7 +254,8 @@ composer run psalm     # 정적 분석
 composer run test:unit # PHPUnit 단위 테스트
 ```
 
-Docker로 테스트 서버를 띄우는 예:
+<details>
+<summary>Docker로 테스트 서버 띄우기</summary>
 
 ```bash
 npm run build
@@ -173,35 +264,69 @@ docker run -d --name nc -p 8080:80 \
   -e NEXTCLOUD_ADMIN_USER=admin -e NEXTCLOUD_ADMIN_PASSWORD=admin-password \
   -v "$PWD":/var/www/html/custom_apps/hwpviewerapp \
   nextcloud:35-apache
-# 설치가 끝나면
+# 설치가 끝나면 (http://localhost:8080)
 docker exec -u www-data nc php occ app:enable hwpviewerapp
+```
+
+</details>
+
+### 프로젝트 구조
+
+```text
+appinfo/info.xml                 앱 정보, 지원 버전, 설치/제거 단계
+lib/
+├── AppInfo/Application.php      이벤트 리스너 등록
+├── Listener/                    뷰어 스크립트 추가, 뷰어 페이지에만 CSP 추가
+├── MimeType/                    .hwp/.hwpx MIME 타입 등록 로직
+├── Migration/                   설치·제거 시 실행되는 repair step
+└── Service/ViewerPageState.php  요청 단위 상태 (뷰어가 있는 페이지인지)
+src/
+├── main.js                      Viewer 핸들러 등록
+├── views/HwpViewer.vue          뷰어 화면 (쪽 렌더링, 도구 막대, 암호 입력)
+└── services/                    rhwp 로딩, 오류 판별
+l10n/                            번역 (한국어)
+tests/                           PHPUnit 단위 테스트
+scripts/third-party-notices.mjs  THIRD_PARTY_NOTICES.md 생성
+third_party/rhwp/                rhwp 라이선스와 Rust 크레이트 목록
 ```
 
 ### 릴리스
 
 1. `appinfo/info.xml` 과 `package.json` 의 버전을 올리고 `CHANGELOG.md` 를 정리해 `main` 에 반영합니다.
-2. 다음 중 하나로 릴리스를 시작합니다.
-   - GitHub 저장소의 **Actions → Release → Run workflow** 버튼 (`main` 선택).
-     `info.xml` 의 버전으로 `v0.1.0` 같은 태그를 자동으로 만듭니다.
-   - 또는 직접 태그를 푸시: `git tag v0.1.0 && git push origin v0.1.0`
+2. GitHub의 **Actions → Release → Run workflow** (`main`) 를 실행하거나 `git tag vX.Y.Z && git push origin vX.Y.Z` 로 태그를 푸시합니다.
 3. GitHub Actions가 `hwpviewerapp.tar.gz` 를 빌드해 Releases 에 올립니다.
 
-## 버그 신고와 기여
+## 기여
 
-- 버그나 제안은 [Issues](https://github.com/azxcv24/nextcloud_hwp_viewer/issues) 에 남겨 주세요.
-  문서가 잘못 보이는 경우 Nextcloud 버전, 브라우저, 화면 캡처를 함께 알려 주시면 좋습니다.
-  **개인정보나 기밀이 담긴 문서는 올리지 마세요.**
-- 렌더링(글자 배치, 표 모양 등) 자체의 문제는 [rhwp](https://github.com/edwardkim/rhwp/issues) 쪽 문제일 수 있습니다.
-- 보안 문제는 공개 이슈 대신 [보안 정책](SECURITY.md)에 따라 알려 주세요.
-- 변경 이력은 [CHANGELOG.md](CHANGELOG.md) 에 있습니다.
-- Pull Request 를 환영합니다. 올리기 전에 위 **개발** 항목의 검사 명령을 실행해 주세요.
+- 버그는 [Issues](https://github.com/azxcv24/nextcloud_hwp_viewer/issues)의 버그 신고 양식으로 알려 주세요. **개인정보나 기밀이 담긴 문서는 첨부하지 마세요.**
+- 글자 배치나 표 모양 같은 렌더링 자체의 문제는 [rhwp](https://github.com/edwardkim/rhwp/issues) 쪽 문제일 수 있습니다.
+- 보안 문제는 [보안 정책](SECURITY.md)에 따라 비공개로 알려 주세요.
+- Pull Request를 환영합니다. 올리기 전에 **개발** 항목의 검사 명령을 실행해 주세요. 변경 내역은 [CHANGELOG.md](CHANGELOG.md)에 있습니다.
 
 ## 라이선스
 
-- 이 앱: [AGPL-3.0-or-later](LICENSE)
-- 함께 배포되는 [rhwp](https://github.com/edwardkim/rhwp) (`@rhwp/core`): MIT License, Copyright (c) 2025-2026 Edward Kim.
-  설치 파일의 `js/rhwp.LICENSE.txt` 에 원문이 들어 있습니다. rhwp가 포함한 Rust 크레이트의 라이선스는
-  [THIRD_PARTY_LICENSES.md](https://github.com/edwardkim/rhwp/blob/main/THIRD_PARTY_LICENSES.md) 를 참고하세요.
+이 앱은 [GNU AGPL v3.0 이상](LICENSE)으로 배포됩니다.
+저장소는 [REUSE](https://reuse.software) 규격을 따르며, 파일별 저작권과 라이선스는 각 파일 머리말과 [`REUSE.toml`](REUSE.toml)에 있습니다.
 
-"한글", "한컴", "HWP", "HWPX" 는 주식회사 한글과컴퓨터의 등록 상표입니다.
-이 앱은 한글과컴퓨터와 제휴, 후원, 승인 관계가 없는 독립적인 오픈소스 프로젝트입니다.
+배포 파일에 함께 들어가는 외부 구성 요소:
+
+| 구성 요소 | 라이선스 |
+|-----------|----------|
+| [rhwp](https://github.com/edwardkim/rhwp) (`@rhwp/core`, WebAssembly) | MIT — 포함된 Rust 크레이트는 [`third_party/rhwp`](third_party/rhwp) |
+| Nextcloud 라이브러리 (`@nextcloud/axios`, `l10n`, `router` 등) | GPL-3.0-or-later |
+| axios, escape-html, process, css-loader·style-loader·vue-loader 런타임 | MIT |
+| DOMPurify | MPL-2.0 또는 Apache-2.0 (Apache-2.0으로 사용) |
+| Material Design Icons (`@mdi/js`) | Apache-2.0 |
+| semver | ISC |
+
+전체 목록과 라이선스 전문은 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 있습니다. 이 파일은 빌드 결과에서 자동으로 만들어지고, CI에서 최신 상태인지 검사합니다.
+모든 구성 요소는 AGPL-3.0과 함께 배포할 수 있는 라이선스입니다.
+
+## 감사의 말
+
+- [rhwp](https://github.com/edwardkim/rhwp) — HWP/HWPX를 해석하고 그리는 핵심 엔진. 이 앱은 rhwp 없이는 불가능했습니다.
+- [Nextcloud](https://nextcloud.com) — Viewer 앱과 App Framework.
+- [Pictogrammers](https://pictogrammers.com) — Material Design Icons.
+
+"한글", "한컴", "HWP", "HWPX"는 주식회사 한글과컴퓨터의 등록 상표입니다.
+이 프로젝트는 한글과컴퓨터와 제휴, 후원, 승인 관계가 없는 독립적인 오픈소스 프로젝트입니다.

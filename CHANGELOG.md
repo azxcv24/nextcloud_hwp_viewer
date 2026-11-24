@@ -11,14 +11,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-24
+
+No changes to the viewer itself. This release completes the license information
+of the release archive and prepares the repository for the public.
+
 ### Added
 
-- English README, changelog, security policy and issue templates for the public repository.
-- Screenshots and documentation links in the app metadata.
+- `THIRD_PARTY_NOTICES.md` with every npm package bundled into `js/` and its license text,
+  generated from the build by `npm run notices` and checked in CI.
+- The rhwp license and its list of Rust crates in `third_party/rhwp/`.
+- README in Korean and English with a demo, architecture diagrams and a roadmap.
+- Changelog, security policy, issue templates and REUSE compliance check in CI.
 
 ### Changed
 
 - Tested on Nextcloud 35.0.3.
+- Stayed on rhwp 0.8.7: rhwp 0.9.1 draws equations with characters of the Hancom equation
+  font and squeezes digits to Hancom font widths, which looks broken on computers without
+  Hancom fonts. See the roadmap in the README.
 
 ## [0.1.0] - 2026-10-27
 
@@ -37,5 +48,6 @@ First release.
 - Korean translation.
 - Supports Nextcloud 31 to 35.
 
-[Unreleased]: https://github.com/azxcv24/nextcloud_hwp_viewer/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/azxcv24/nextcloud_hwp_viewer/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/azxcv24/nextcloud_hwp_viewer/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/azxcv24/nextcloud_hwp_viewer/releases/tag/v0.1.0

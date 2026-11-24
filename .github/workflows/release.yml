@@ -37,7 +37,7 @@ jobs:
           node-version: 22
           cache: npm
 
-      - run: make appstore
+      - run: make package
 
       - name: Publish release
         env:
