@@ -1,0 +1,58 @@
+# SPDX-FileCopyrightText: bk <jeon@bokwang.dev>
+# SPDX-License-Identifier: CC0-1.0
+name: 버그 신고 / Bug report
+description: 문서가 열리지 않거나 잘못 보일 때 / A document does not open or looks wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        개인정보나 기밀이 담긴 문서는 첨부하지 마세요. 필요하면 내용을 지운 문서나 화면 캡처를 올려 주세요.
+        Do not attach documents with personal or confidential content. Use a redacted file or a screenshot instead.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 무슨 일이 있었나요? / What happened?
+      description: 기대한 동작과 실제 동작 / What you expected and what you saw
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 방법 / Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+  - type: input
+    id: app-version
+    attributes:
+      label: 앱 버전 / App version
+      placeholder: "0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: nextcloud-version
+    attributes:
+      label: Nextcloud 버전 / Nextcloud version
+      placeholder: "35.0.3"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: 브라우저와 OS / Browser and OS
+      placeholder: "Chrome 142, Windows 11"
+  - type: dropdown
+    id: file-type
+    attributes:
+      label: 파일 형식 / File type
+      options:
+        - .hwp
+        - .hwpx
+        - 기타 / other
+  - type: textarea
+    id: logs
+    attributes:
+      label: 오류 메시지 / Error messages
+      description: 화면의 오류 문구, 브라우저 콘솔(F12) 내용 / Error text on screen, browser console (F12) output
+      render: text

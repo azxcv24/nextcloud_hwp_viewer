@@ -9,7 +9,7 @@ package_dir = $(build_dir)/$(app_name)
 archive = $(build_dir)/artifacts/$(app_name).tar.gz
 
 # Files that end up in the installable app
-app_files = appinfo img js l10n lib LICENSES README.md
+app_files = appinfo img js l10n lib CHANGELOG.md LICENSE LICENSES README.md README.en.md
 
 .PHONY: all
 all: build

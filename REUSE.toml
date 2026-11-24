@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: bk <jeon@bokwang.dev>
+# SPDX-License-Identifier: CC0-1.0
+version = 1
+SPDX-PackageName = "hwpviewerapp"
+SPDX-PackageSupplier = "bk <jeon@bokwang.dev>"
+SPDX-PackageDownloadLocation = "https://github.com/azxcv24/nextcloud_hwp_viewer"
+
+[[annotations]]
+path = ["package.json", "package-lock.json", "composer.json", "composer.lock"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "bk <jeon@bokwang.dev>"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+path = ["l10n/**.js", "l10n/**.json"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "bk <jeon@bokwang.dev>"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+# Screenshots of Nextcloud (AGPL) showing a sample document template from
+# the rhwp project (https://github.com/edwardkim/rhwp, MIT).
+[[annotations]]
+path = "screenshots/**.png"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "bk <jeon@bokwang.dev>"
+SPDX-License-Identifier = "AGPL-3.0-or-later"

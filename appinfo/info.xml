@@ -22,11 +22,19 @@
     <licence>agpl</licence>
     <author mail="jeon@bokwang.dev">bk</author>
     <namespace>HwpViewerApp</namespace>
+    <documentation>
+        <user>https://github.com/azxcv24/nextcloud_hwp_viewer/blob/main/README.en.md</user>
+        <admin>https://github.com/azxcv24/nextcloud_hwp_viewer/blob/main/README.en.md#installation</admin>
+        <developer>https://github.com/azxcv24/nextcloud_hwp_viewer/blob/main/README.en.md#development</developer>
+    </documentation>
     <category>files</category>
     <category>office</category>
     <website>https://github.com/azxcv24/nextcloud_hwp_viewer</website>
     <bugs>https://github.com/azxcv24/nextcloud_hwp_viewer/issues</bugs>
     <repository type="git">https://github.com/azxcv24/nextcloud_hwp_viewer.git</repository>
+    <screenshot>https://raw.githubusercontent.com/azxcv24/nextcloud_hwp_viewer/main/screenshots/viewer.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/azxcv24/nextcloud_hwp_viewer/main/screenshots/viewer-tables.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/azxcv24/nextcloud_hwp_viewer/main/screenshots/files.png</screenshot>
     <dependencies>
         <nextcloud min-version="31" max-version="35"/>
     </dependencies>
