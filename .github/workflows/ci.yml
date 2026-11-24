@@ -30,6 +30,8 @@ jobs:
       - run: npm run lint
       - run: npm run stylelint
       - run: npm run build
+      - name: Check that THIRD_PARTY_NOTICES.md matches the bundled packages
+        run: npm run notices:check
 
   php:
     name: PHP ${{ matrix.php }}
@@ -88,7 +90,7 @@ jobs:
           node-version: 22
           cache: npm
 
-      - run: make appstore
+      - run: make package
 
       - uses: actions/upload-artifact@v6
         with:

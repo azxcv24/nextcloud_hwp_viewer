@@ -18,7 +18,7 @@
 한글(HWP/HWPX) 문서를 Nextcloud 파일 앱에서 바로 열어 볼 수 있습니다. 문서는 브라우저 안에서만 렌더링되며 외부 서버로 전송되지 않습니다.
 
 "한글", "한컴", "HWP", "HWPX" are registered trademarks of Hancom Inc. This app is not affiliated with or endorsed by Hancom Inc.]]></description>
-    <version>0.1.0</version>
+    <version>0.1.1</version>
     <licence>agpl</licence>
     <author mail="jeon@bokwang.dev">bk</author>
     <namespace>HwpViewerApp</namespace>
