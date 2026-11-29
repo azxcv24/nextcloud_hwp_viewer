@@ -16,8 +16,11 @@ SPDX-License-Identifier: CC0-1.0
 [![Nextcloud 31-35](https://img.shields.io/badge/Nextcloud-31%20~%2035-0082c9?logo=nextcloud&logoColor=white)](#호환성)
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue)](LICENSE)
 [![REUSE](https://img.shields.io/badge/REUSE-compliant-green)](https://reuse.software)
+[![Online demo](https://img.shields.io/badge/demo-online-0082c9)](https://azxcv24.github.io/nextcloud_hwp_viewer/)
 
 **한국어** | [English](README.en.md)
+
+**[▶ 온라인 데모에서 바로 체험하기](https://azxcv24.github.io/nextcloud_hwp_viewer/)** — 설치 없이 브라우저에서 HWP 파일을 열어 보세요
 
 <img src="docs/demo.gif" width="860" alt="파일 목록에서 HWP 문서를 열고 스크롤·확대하는 모습">
 
@@ -167,7 +170,7 @@ flowchart TB
 | 백엔드 | PHP 8.1+, Nextcloud App Framework (이벤트 리스너, repair step) |
 | 빌드 | webpack 5, `@nextcloud/webpack-vue-config` |
 | 품질 | ESLint, Stylelint, PHP-CS-Fixer, Psalm, PHPUnit, REUSE |
-| CI/CD | GitHub Actions (검사·빌드·릴리스 자동화) |
+| CI/CD | GitHub Actions (검사·빌드·릴리스 자동화), GitHub Pages (온라인 데모) |
 
 ## 문제 해결
 
@@ -234,7 +237,7 @@ sudo -u www-data php occ maintenance:mimetype:update-db --repair-filecache
 - [ ] 인쇄 / PDF로 저장
 - [ ] 파일 목록 썸네일 (문서에 들어 있는 미리보기 이미지 활용)
 - [ ] Nextcloud 36 지원 (새 Viewer 핸들러 로딩 방식)
-- [ ] rhwp 0.9 업데이트 — 0.9.1은 수식을 한컴 수식 글꼴 전용 문자로 그리고, 숫자를 한컴 글꼴 폭에 맞춰 좁히기 때문에 한컴 글꼴이 없는 PC에서 깨져 보입니다. 수식용 대체 글꼴을 함께 제공하는 방법을 검토 중입니다.
+- [ ] rhwp 0.9 업데이트 — 0.9.1은 수식 속 글자를 한컴 수식 글꼴(HyhwpEQ) 전용 문자로 그려서, 그 글꼴이 없는 PC에서는 수식이 깨집니다. rhwp에 보고된 문제([#9455](https://github.com/edwardkim/rhwp/issues/9455))가 해결되면 올립니다. 자세한 조사 내용: [docs/rhwp-0.9-equations.md](docs/rhwp-0.9-equations.md)
 - [ ] 한국어 외 번역 추가
 
 아이디어나 요청은 [Issues](https://github.com/azxcv24/nextcloud_hwp_viewer/issues)에 남겨 주세요.
@@ -247,6 +250,7 @@ npm run watch          # 소스를 고치면 js/ 를 다시 빌드
 npm run lint           # ESLint
 npm run stylelint      # Stylelint
 npm run notices        # 빌드 결과로 THIRD_PARTY_NOTICES.md 갱신
+npm run build:demo     # 온라인 데모를 demo-dist/ 에 빌드 (npx serve demo-dist 로 확인)
 
 composer install       # PHP 개발 도구 설치
 composer run cs:check  # 코드 스타일 검사 (composer run cs:fix 로 자동 수정)
@@ -285,6 +289,7 @@ src/
 ├── views/HwpViewer.vue          뷰어 화면 (쪽 렌더링, 도구 막대, 암호 입력)
 └── services/                    rhwp 로딩, 오류 판별
 l10n/                            번역 (한국어)
+demo/                            온라인 데모 (같은 뷰어 컴포넌트, GitHub Pages)
 tests/                           PHPUnit 단위 테스트
 scripts/third-party-notices.mjs  THIRD_PARTY_NOTICES.md 생성
 third_party/rhwp/                rhwp 라이선스와 Rust 크레이트 목록

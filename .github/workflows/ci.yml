@@ -32,6 +32,8 @@ jobs:
       - run: npm run build
       - name: Check that THIRD_PARTY_NOTICES.md matches the bundled packages
         run: npm run notices:check
+      - name: Build the online demo
+        run: npm run build:demo
 
   php:
     name: PHP ${{ matrix.php }}

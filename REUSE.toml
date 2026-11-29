@@ -20,7 +20,7 @@ SPDX-License-Identifier = "AGPL-3.0-or-later"
 # Screenshots of Nextcloud (AGPL) showing a sample document template from
 # the rhwp project (https://github.com/edwardkim/rhwp, MIT).
 [[annotations]]
-path = ["screenshots/**.png", "docs/demo.gif"]
+path = ["screenshots/**.png", "docs/demo.gif", "docs/images/**.png"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "bk <jeon@bokwang.dev>"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
@@ -31,3 +31,10 @@ path = ["third_party/rhwp/LICENSE", "third_party/rhwp/THIRD_PARTY_LICENSES.md"]
 precedence = "override"
 SPDX-FileCopyrightText = "2025-2026 Edward Kim"
 SPDX-License-Identifier = "MIT"
+
+# Demo sample written with the rhwp editing API (see demo/sample/build-sample.js)
+[[annotations]]
+path = ["demo/sample/sample.hwp", "demo/.nojekyll"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "bk <jeon@bokwang.dev>"
+SPDX-License-Identifier = "CC0-1.0"

@@ -12,3 +12,4 @@ node_modules/
 .phpunit.result.cache
 # Built by `npm run build`, shipped in the release archive
 /js/
+/demo-dist/

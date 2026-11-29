@@ -9,7 +9,7 @@ run `npm run build && npm run notices` instead.
 # Third-party notices
 
 HWP Viewer is licensed under the [AGPL-3.0-or-later](LICENSE).
-Its release archive also contains third-party software, listed here with their licenses.
+Its builds also contain the third-party software listed here, with their licenses.
 
 ## Summary
 
@@ -45,7 +45,7 @@ and the GPL-3.0-or-later Nextcloud libraries may be combined with AGPL-3.0 code
 `js/hwpviewerapp-rhwp_bg.wasm`, unmodified from the `@rhwp/core` npm package.
 The crates compiled into it and their licenses, including the BSD notices that
 must accompany binary distributions, are listed by the rhwp project in
-[third_party/rhwp/THIRD_PARTY_LICENSES.md](third_party/rhwp/THIRD_PARTY_LICENSES.md)
+[third_party/rhwp/THIRD_PARTY_LICENSES.md](https://github.com/azxcv24/nextcloud_hwp_viewer/blob/main/third_party/rhwp/THIRD_PARTY_LICENSES.md)
 (copied unchanged from the rhwp repository at the matching version).
 
 ## Not distributed

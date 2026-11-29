@@ -11,14 +11,20 @@
 //
 //   node scripts/third-party-notices.mjs          write THIRD_PARTY_NOTICES.md
 //   node scripts/third-party-notices.mjs --check  fail if the file is outdated
+//   --js-dir <dir> --output <file>                 use another build (the demo)
 
 import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
 
 const root = process.cwd()
-const jsDir = path.join(root, 'js')
-const output = path.join(root, 'THIRD_PARTY_NOTICES.md')
+const option = (name, fallback) => {
+	const index = process.argv.indexOf(name)
+	return index === -1 ? fallback : process.argv[index + 1]
+}
+const jsDirName = option('--js-dir', 'js')
+const jsDir = path.join(root, jsDirName)
+const output = path.join(root, option('--output', 'THIRD_PARTY_NOTICES.md'))
 const check = process.argv.includes('--check')
 
 const LICENSE_FILE = /^(licen[cs]e|copying)(\.(md|txt|markdown))?$/i
@@ -103,7 +109,7 @@ push(
 	'# Third-party notices',
 	'',
 	'HWP Viewer is licensed under the [AGPL-3.0-or-later](LICENSE).',
-	'Its release archive also contains third-party software, listed here with their licenses.',
+	'Its builds also contain the third-party software listed here, with their licenses.',
 	'',
 	'## Summary',
 	'',
@@ -111,10 +117,10 @@ push(
 	'|-----------|---------|---------|------------|',
 )
 for (const entry of entries) {
-	push(`| [${entry.name}](${entry.url}) | ${entry.version} | ${entry.license} | ${entry.files.map((file) => `\`js/${file}\``).join(', ')} |`)
+	push(`| [${entry.name}](${entry.url}) | ${entry.version} | ${entry.license} | ${entry.files.map((file) => `\`${jsDirName}/${file}\``).join(', ')} |`)
 }
 push(
-	'| Rust crates compiled into rhwp | see below | MIT, Apache-2.0, BSD and other permissive licenses | `js/hwpviewerapp-rhwp_bg.wasm` |',
+	`| Rust crates compiled into rhwp | see below | MIT, Apache-2.0, BSD and other permissive licenses | \`${jsDirName}/hwpviewerapp-rhwp_bg.wasm\` |`,
 	'',
 	'All of these licenses allow redistribution as part of an AGPL-3.0-or-later program:',
 	'MIT, ISC, BSD and Apache-2.0 are compatible with the GNU AGPL v3,',
@@ -125,10 +131,10 @@ push(
 	'## rhwp and the Rust crates in its WebAssembly binary',
 	'',
 	'[rhwp](https://github.com/edwardkim/rhwp) is compiled from Rust to WebAssembly and shipped as',
-	'`js/hwpviewerapp-rhwp_bg.wasm`, unmodified from the `@rhwp/core` npm package.',
+	`\`${jsDirName}/hwpviewerapp-rhwp_bg.wasm\`, unmodified from the \`@rhwp/core\` npm package.`,
 	'The crates compiled into it and their licenses, including the BSD notices that',
 	'must accompany binary distributions, are listed by the rhwp project in',
-	'[third_party/rhwp/THIRD_PARTY_LICENSES.md](third_party/rhwp/THIRD_PARTY_LICENSES.md)',
+	'[third_party/rhwp/THIRD_PARTY_LICENSES.md](https://github.com/azxcv24/nextcloud_hwp_viewer/blob/main/third_party/rhwp/THIRD_PARTY_LICENSES.md)',
 	'(copied unchanged from the rhwp repository at the matching version).',
 	'',
 	'## Not distributed',
