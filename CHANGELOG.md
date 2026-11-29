@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Online demo on GitHub Pages: open HWP/HWPX files in the browser without Nextcloud,
+  with the same viewer component and a sample document written for the demo.
+
 ## [0.1.1] - 2026-11-24
 
 No changes to the viewer itself. This release completes the license information
@@ -27,9 +32,9 @@ of the release archive and prepares the repository for the public.
 ### Changed
 
 - Tested on Nextcloud 35.0.3.
-- Stayed on rhwp 0.8.7: rhwp 0.9.1 draws equations with characters of the Hancom equation
-  font and squeezes digits to Hancom font widths, which looks broken on computers without
-  Hancom fonts. See the roadmap in the README.
+- Stayed on rhwp 0.8.7: rhwp 0.9.1 draws the characters in equations with private code points
+  of the Hancom equation font, which breaks equations on computers without Hancom fonts.
+  See [docs/rhwp-0.9-equations.md](docs/rhwp-0.9-equations.md).
 
 ## [0.1.0] - 2026-10-27
 

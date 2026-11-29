@@ -16,8 +16,11 @@ SPDX-License-Identifier: CC0-1.0
 [![Nextcloud 31-35](https://img.shields.io/badge/Nextcloud-31%20~%2035-0082c9?logo=nextcloud&logoColor=white)](#compatibility)
 [![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue)](LICENSE)
 [![REUSE](https://img.shields.io/badge/REUSE-compliant-green)](https://reuse.software)
+[![Online demo](https://img.shields.io/badge/demo-online-0082c9)](https://azxcv24.github.io/nextcloud_hwp_viewer/)
 
 [한국어](README.md) | **English**
+
+**[▶ Try it in the online demo](https://azxcv24.github.io/nextcloud_hwp_viewer/)** — open an HWP file in your browser, nothing to install
 
 <img src="docs/demo.gif" width="860" alt="Opening an HWP document from the file list, scrolling and zooming">
 
@@ -168,7 +171,7 @@ flowchart TB
 | Backend | PHP 8.1+, Nextcloud App Framework (event listeners, repair steps) |
 | Build | webpack 5, `@nextcloud/webpack-vue-config` |
 | Quality | ESLint, Stylelint, PHP-CS-Fixer, Psalm, PHPUnit, REUSE |
-| CI/CD | GitHub Actions (checks, build and release automation) |
+| CI/CD | GitHub Actions (checks, build and release automation), GitHub Pages (online demo) |
 
 ## Troubleshooting
 
@@ -235,7 +238,7 @@ No external service or CDN is contacted.
 - [ ] Print / save as PDF
 - [ ] Thumbnails in the file list (from the preview image stored in documents)
 - [ ] Nextcloud 36 support (new way of loading Viewer handlers)
-- [ ] rhwp 0.9 — 0.9.1 draws equations with characters of the Hancom equation font and squeezes digits to Hancom font widths, which looks broken on computers without Hancom fonts. Shipping a fallback equation font is being looked into.
+- [ ] rhwp 0.9 — 0.9.1 draws the characters in equations with private code points of the Hancom equation font (HyhwpEQ), so equations break on computers without it. The update follows once the upstream issue ([#9455](https://github.com/edwardkim/rhwp/issues/9455)) is solved. Details: [docs/rhwp-0.9-equations.md](docs/rhwp-0.9-equations.md)
 - [ ] More translations
 
 Ideas and requests are welcome in the [issues](https://github.com/azxcv24/nextcloud_hwp_viewer/issues).
@@ -248,6 +251,7 @@ npm run watch          # rebuild js/ on changes
 npm run lint           # ESLint
 npm run stylelint      # Stylelint
 npm run notices        # regenerate THIRD_PARTY_NOTICES.md from the build
+npm run build:demo     # build the online demo into demo-dist/ (try it with npx serve demo-dist)
 
 composer install       # PHP development tools
 composer run cs:check  # coding style (composer run cs:fix to fix)
@@ -286,6 +290,7 @@ src/
 ├── views/HwpViewer.vue          The viewer (page rendering, toolbar, password prompt)
 └── services/                    Loading rhwp, recognising errors
 l10n/                            Translations (Korean)
+demo/                            Online demo (same viewer component, GitHub Pages)
 tests/                           PHPUnit unit tests
 scripts/third-party-notices.mjs  Generates THIRD_PARTY_NOTICES.md
 third_party/rhwp/                rhwp license and list of Rust crates
