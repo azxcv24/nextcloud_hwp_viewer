@@ -1,0 +1,78 @@
+/**
+ * SPDX-FileCopyrightText: bk <jeon@bokwang.dev>
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+// Smoke test of the online demo built into demo-dist/ (npm run build:demo).
+// Serves it under a sub path, like GitHub Pages does.
+
+import fs from 'node:fs'
+import http from 'node:http'
+import path from 'node:path'
+import { chromium } from 'playwright'
+
+import { assert, CANVAS_TEXT_RECORDER, drawnText, FIXTURE_PASSWORD, FIXTURES, OUT_DIR, runSteps } from './helpers.mjs'
+
+const ROOT = path.resolve(import.meta.dirname, '..', '..', 'demo-dist')
+const PREFIX = '/nextcloud_hwp_viewer/'
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.hwp': 'application/octet-stream' }
+
+assert(fs.existsSync(path.join(ROOT, 'index.html')), 'demo-dist/ is missing, run `npm run build:demo` first')
+
+const server = http.createServer((request, response) => {
+	const url = new URL(request.url, 'http://localhost')
+	const relative = decodeURIComponent(url.pathname.slice(PREFIX.length)) || 'index.html'
+	const file = path.join(ROOT, relative)
+	if (!url.pathname.startsWith(PREFIX) || !file.startsWith(ROOT) || !fs.existsSync(file)) {
+		response.writeHead(404).end()
+		return
+	}
+	response.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] ?? 'application/octet-stream' })
+	fs.createReadStream(file).pipe(response)
+})
+await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+const URL_ = `http://127.0.0.1:${server.address().port}${PREFIX}`
+
+const browser = await chromium.launch()
+const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'ko-KR' })
+await context.addInitScript(CANVAS_TEXT_RECORDER)
+const page = await context.newPage()
+const errors = []
+page.on('pageerror', (error) => errors.push(error.message))
+
+console.info(`Testing the demo at ${URL_}`)
+await runSteps([page], [
+	['load the page', async () => {
+		await page.goto(URL_)
+		await page.locator('.demo__drop').waitFor({ timeout: 30000 })
+	}],
+
+	['open the sample document', async () => {
+		await page.locator('.demo__button--secondary').click()
+		await page.locator('.hwp-viewer__page canvas').first().waitFor({ timeout: 60000 })
+		const indicator = (await page.locator('.hwp-viewer__page-indicator').innerText()).replace(/\s+/g, ' ')
+		assert(indicator.includes('/ 3'), `page indicator is "${indicator}"`)
+		await page.screenshot({ path: `${OUT_DIR}/demo.png` })
+	}],
+
+	['equations are drawn with real characters, not Hancom font code points', async () => {
+		const { count, pua } = await drawnText(page)
+		assert(count > 0, 'nothing was drawn with fillText')
+		assert(pua.length === 0, `drew private use characters: ${pua.slice(0, 5).join(', ')} (see docs/rhwp-0.9-equations.md)`)
+	}],
+
+	['open a password protected file picked by the visitor', async () => {
+		await page.locator('.demo__viewer-bar .demo__button').click()
+		await page.locator('.demo__file-input').setInputFiles(path.join(FIXTURES, 'password.hwp'))
+		await page.locator('.hwp-viewer__password input[type=password]').fill(FIXTURE_PASSWORD)
+		await page.click('.hwp-viewer__password button[type=submit]')
+		await page.locator('.hwp-viewer__page canvas').first().waitFor({ timeout: 30000 })
+	}],
+
+	['no JavaScript errors on the page', async () => {
+		assert(errors.length === 0, errors.join('\n'))
+	}],
+])
+
+await browser.close()
+server.close()

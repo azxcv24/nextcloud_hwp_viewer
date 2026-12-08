@@ -106,13 +106,18 @@ sudo -u www-data php /var/www/nextcloud/occ app:enable hwpviewerapp
 
 | Nextcloud | 상태 |
 |-----------|------|
-| 31 | ✅ 지원 (31.0.14에서 테스트) |
-| 32 ~ 34 | ✅ 지원 (31·35와 같은 Viewer API) |
-| 35 | ✅ 지원 (35.0.2, 35.0.3에서 테스트) |
-| 36 | ⏳ 준비 중 (Viewer 연동 방식 변경 예정) |
+| 31 ~ 35 | ✅ 지원 — 31.0.14, 32.0.15, 33.0.11, 34.0.6, 35.0.3에서 E2E 테스트 통과 |
+| 36 | ⏳ 준비 중 (아직 출시 전, Viewer 연동 방식 변경 예정) |
+
+[E2E 테스트](.github/workflows/e2e.yml)가 커밋마다 각 버전의 Nextcloud를 실제로 띄워 브라우저로 확인합니다.
+업로드, MIME 타입 등록, 문서 열기·쪽 이동·확대, 수식 표시, 암호 문서, 손상된 파일, 공개 공유 링크, CSP 범위를 검사합니다.
 
 브라우저는 WebAssembly를 지원하는 최신 Chrome, Edge, Firefox, Safari에서 동작합니다.
 Nextcloud 기본 앱인 **Viewer** 가 켜져 있어야 합니다(기본값).
+Nextcloud 웹 화면용 앱이며, 모바일·데스크톱 Nextcloud 앱에서는 기기에 설치된 프로그램으로 파일을 엽니다.
+
+> [!NOTE]
+> ONLYOFFICE 연동 앱도 HWP/HWPX를 지원합니다. 두 앱을 함께 설치했을 때 어느 쪽이 파일을 여는지는 확인하지 못했습니다.
 
 ## 동작 방식
 
@@ -169,7 +174,7 @@ flowchart TB
 | 프론트엔드 | Vue 2.7 (Nextcloud Viewer 핸들러), Canvas 2D, IntersectionObserver |
 | 백엔드 | PHP 8.1+, Nextcloud App Framework (이벤트 리스너, repair step) |
 | 빌드 | webpack 5, `@nextcloud/webpack-vue-config` |
-| 품질 | ESLint, Stylelint, PHP-CS-Fixer, Psalm, PHPUnit, REUSE |
+| 품질 | ESLint, Stylelint, PHP-CS-Fixer, Psalm, PHPUnit, Playwright E2E, REUSE, Dependabot |
 | CI/CD | GitHub Actions (검사·빌드·릴리스 자동화), GitHub Pages (온라인 데모) |
 
 ## 문제 해결
@@ -231,13 +236,20 @@ sudo -u www-data php occ maintenance:mimetype:update-db --repair-filecache
 
 </details>
 
+<details>
+<summary>공유 링크에서 "다운로드 숨기기"를 켜면 어떻게 되나요?</summary>
+
+보기는 그대로 됩니다. Nextcloud는 다운로드 버튼을 숨기지만, 브라우저에서 문서를 그리려면 파일 데이터가 보는 사람의 브라우저까지는 전달되어야 합니다(PDF 뷰어도 같습니다). 내용 자체를 보호해야 하는 문서라면 공유 링크 대신 접근 권한으로 관리하세요.
+
+</details>
+
 ## 로드맵
 
 - [ ] 텍스트 선택과 문서 내 검색
 - [ ] 인쇄 / PDF로 저장
 - [ ] 파일 목록 썸네일 (문서에 들어 있는 미리보기 이미지 활용)
 - [ ] Nextcloud 36 지원 (새 Viewer 핸들러 로딩 방식)
-- [ ] rhwp 0.9 업데이트 — 0.9.1은 수식 속 글자를 한컴 수식 글꼴(HyhwpEQ) 전용 문자로 그려서, 그 글꼴이 없는 PC에서는 수식이 깨집니다. rhwp에 보고된 문제([#9455](https://github.com/edwardkim/rhwp/issues/9455))가 해결되면 올립니다. 자세한 조사 내용: [docs/rhwp-0.9-equations.md](docs/rhwp-0.9-equations.md)
+- [ ] rhwp 0.9 업데이트 — 0.9.1과 0.9.2는 수식 속 글자를 한컴 수식 글꼴(HyhwpEQ) 전용 문자로 그려서, 그 글꼴이 없는 PC에서는 수식이 깨집니다. rhwp에 보고된 문제([#9455](https://github.com/edwardkim/rhwp/issues/9455))가 해결되면 올립니다. 새 버전이 나오면 Dependabot이 PR을 열고 E2E 테스트가 수식이 제대로 그려지는지 자동으로 확인합니다. 자세한 조사 내용: [docs/rhwp-0.9-equations.md](docs/rhwp-0.9-equations.md)
 - [ ] 한국어 외 번역 추가
 
 아이디어나 요청은 [Issues](https://github.com/azxcv24/nextcloud_hwp_viewer/issues)에 남겨 주세요.
@@ -250,6 +262,8 @@ npm run watch          # 소스를 고치면 js/ 를 다시 빌드
 npm run lint           # ESLint
 npm run stylelint      # Stylelint
 npm run notices        # 빌드 결과로 THIRD_PARTY_NOTICES.md 갱신
+npm run test:e2e:demo  # 온라인 데모 E2E (npm run build:demo 후)
+scripts/e2e-nextcloud.sh 35   # Nextcloud 35를 Docker로 띄워 E2E (npm run build 후)
 npm run build:demo     # 온라인 데모를 demo-dist/ 에 빌드 (npx serve demo-dist 로 확인)
 
 composer install       # PHP 개발 도구 설치

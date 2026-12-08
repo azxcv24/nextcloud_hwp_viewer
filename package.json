@@ -18,12 +18,14 @@
     "dev": "webpack --node-env development --progress",
     "watch": "webpack --node-env development --progress --watch",
     "build:demo": "webpack --config webpack.demo.config.js --node-env production && node scripts/third-party-notices.mjs --js-dir demo-dist --output demo-dist/third-party-notices.txt && rm -f demo-dist/*.map",
-    "lint": "eslint --ext .js,.vue src demo",
-    "lint:fix": "eslint --ext .js,.vue src demo --fix",
+    "lint": "eslint --ext .js,.mjs,.vue src demo scripts tests/e2e",
+    "lint:fix": "eslint --ext .js,.mjs,.vue src demo scripts tests/e2e --fix",
     "stylelint": "stylelint 'src/**/*.vue' 'src/**/*.scss' 'src/**/*.css' 'demo/**/*.vue' 'demo/**/*.css'",
     "stylelint:fix": "stylelint 'src/**/*.vue' 'src/**/*.scss' 'src/**/*.css' 'demo/**/*.vue' 'demo/**/*.css' --fix",
     "notices": "node scripts/third-party-notices.mjs",
-    "notices:check": "node scripts/third-party-notices.mjs --check"
+    "notices:check": "node scripts/third-party-notices.mjs --check",
+    "test:e2e": "node tests/e2e/nextcloud.mjs",
+    "test:e2e:demo": "node tests/e2e/demo.mjs"
   },
   "dependencies": {
     "@mdi/js": "^7.4.47",
@@ -45,6 +47,7 @@
     "@nextcloud/eslint-config": "^8.4.2",
     "@nextcloud/stylelint-config": "^3.2.2",
     "@nextcloud/webpack-vue-config": "^7.1.0",
+    "playwright": "1.63.0",
     "vue": "^2.7.16",
     "vue-loader": "^15.11.1",
     "vue-template-compiler": "^2.7.16"

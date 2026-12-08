@@ -1,0 +1,38 @@
+# SPDX-FileCopyrightText: bk <jeon@bokwang.dev>
+# SPDX-License-Identifier: CC0-1.0
+#
+# Monthly update pull requests. A new @rhwp/core version gets its own pull
+# request; the E2E workflow tells whether it still draws equations correctly
+# (see docs/rhwp-0.9-equations.md) before it is merged.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    groups:
+      nextcloud-libraries:
+        patterns:
+          - '@nextcloud/*'
+        dependency-type: production
+      development:
+        dependency-type: development
+
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      php-tools:
+        patterns:
+          - '*'
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns:
+          - '*'

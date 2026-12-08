@@ -13,6 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- End-to-end tests in a real browser for Nextcloud 31, 32, 33, 34 and 35 and for the online demo,
+  run in CI for every change: upload, MIME types, opening and navigating documents, equations,
+  password-protected and damaged files, public share links and the scope of the CSP rule.
+- The E2E tests fail when equations are drawn with Hancom font code points, so an rhwp update that
+  still has this problem (0.9.1 and 0.9.2 do) cannot be merged unnoticed.
+- Dependabot for npm, Composer and GitHub Actions updates.
+
 - Online demo on GitHub Pages: open HWP/HWPX files in the browser without Nextcloud,
   with the same viewer component and a sample document written for the demo.
 

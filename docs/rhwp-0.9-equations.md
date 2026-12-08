@@ -5,7 +5,7 @@ SPDX-License-Identifier: CC0-1.0
 
 # Why HWP Viewer stays on rhwp 0.8.7
 
-**Summary:** `@rhwp/core` 0.9.1 draws the characters inside equations as private use area
+**Summary:** `@rhwp/core` 0.9.1 and 0.9.2 draw the characters inside equations as private use area
 (PUA) code points of the Hancom equation font `HyhwpEQ`. On computers without that font
 (almost everyone who has not installed Hancom Office), equations turn into wrong glyphs or
 boxes. 0.8.7 draws the same equations with regular Unicode characters and looks correct.
@@ -31,7 +31,7 @@ doc.renderPageToCanvas(0, canvas, 1)
 
 Characters passed to `CanvasRenderingContext2D.fillText` (recorded by wrapping it):
 
-| | 0.8.7 | 0.9.1 |
+| | 0.8.7 | 0.9.1 and 0.9.2 |
 |---|---|---|
 | Font | `Latin Modern Math` | `HyhwpEQ` |
 | Characters | `x` `=` `a` `+` `1` `2` (U+0078 U+003D U+0061 U+002B U+0031 U+0032) | U+E0FC U+E047 U+E0E5 U+E048 U+E034 U+E035 |
@@ -57,3 +57,7 @@ freely redistributable.
 
 Update once rhwp falls back to Unicode glyphs when the equation font is missing, or reports the
 fonts it needs, and the equations in `exam_math.hwp`-style documents look right without Hancom fonts.
+
+This is checked automatically: Dependabot opens a pull request for each new `@rhwp/core` version, and
+the E2E tests (`tests/e2e/`) record every character drawn on the canvas while the sample document with
+equations is open. They fail when a private use character is drawn, as they do with 0.9.1 and 0.9.2.

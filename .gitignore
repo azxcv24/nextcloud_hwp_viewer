@@ -13,3 +13,4 @@ node_modules/
 # Built by `npm run build`, shipped in the release archive
 /js/
 /demo-dist/
+/e2e-results/
