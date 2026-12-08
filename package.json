@@ -32,7 +32,7 @@
     "@nextcloud/axios": "^2.6.0",
     "@nextcloud/l10n": "^3.4.1",
     "@nextcloud/router": "^3.2.0",
-    "@rhwp/core": "0.8.7"
+    "@rhwp/core": "0.9.1"
   },
   "browserslist": [
     "extends @nextcloud/browserslist-config"
