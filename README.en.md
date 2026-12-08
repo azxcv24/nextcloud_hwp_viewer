@@ -107,13 +107,19 @@ sudo -u www-data php /var/www/nextcloud/occ app:enable hwpviewerapp
 
 | Nextcloud | Status |
 |-----------|--------|
-| 31 | ✅ Supported (tested on 31.0.14) |
-| 32 to 34 | ✅ Supported (same Viewer API as 31 and 35) |
-| 35 | ✅ Supported (tested on 35.0.2 and 35.0.3) |
-| 36 | ⏳ Planned (the Viewer changes how handlers are loaded) |
+| 31 to 35 | ✅ Supported — E2E tests pass on 31.0.14, 32.0.15, 33.0.11, 34.0.6 and 35.0.3 |
+| 36 | ⏳ Planned (not released yet; the Viewer changes how handlers are loaded) |
+
+The [E2E tests](.github/workflows/e2e.yml) start each Nextcloud version for every commit and check in a real browser:
+upload, MIME type registration, opening documents, page navigation and zoom, equations, password-protected
+documents, damaged files, public share links and the scope of the CSP rule.
 
 Any current Chrome, Edge, Firefox or Safari with WebAssembly support works.
 The **Viewer** app, shipped and enabled by default in Nextcloud, is required.
+This is an app for the Nextcloud web interface; the Nextcloud mobile and desktop apps open files with programs installed on the device.
+
+> [!NOTE]
+> The ONLYOFFICE integration app supports HWP/HWPX too. Which app opens the file when both are installed has not been checked.
 
 ## How it works
 
@@ -170,7 +176,7 @@ flowchart TB
 | Frontend | Vue 2.7 (Nextcloud Viewer handler), Canvas 2D, IntersectionObserver |
 | Backend | PHP 8.1+, Nextcloud App Framework (event listeners, repair steps) |
 | Build | webpack 5, `@nextcloud/webpack-vue-config` |
-| Quality | ESLint, Stylelint, PHP-CS-Fixer, Psalm, PHPUnit, REUSE |
+| Quality | ESLint, Stylelint, PHP-CS-Fixer, Psalm, PHPUnit, Playwright E2E, REUSE, Dependabot |
 | CI/CD | GitHub Actions (checks, build and release automation), GitHub Pages (online demo) |
 
 ## Troubleshooting
@@ -232,13 +238,22 @@ No external service or CDN is contacted.
 
 </details>
 
+<details>
+<summary>What about share links with "Hide download"?</summary>
+
+Viewing still works. Nextcloud hides the download button, but drawing a document in the browser needs its data
+in the visitor's browser (the PDF viewer works the same way). For content that must stay protected, use access
+rights instead of a public link.
+
+</details>
+
 ## Roadmap
 
 - [ ] Text selection and search
 - [ ] Print / save as PDF
 - [ ] Thumbnails in the file list (from the preview image stored in documents)
 - [ ] Nextcloud 36 support (new way of loading Viewer handlers)
-- [ ] rhwp 0.9 — 0.9.1 draws the characters in equations with private code points of the Hancom equation font (HyhwpEQ), so equations break on computers without it. The update follows once the upstream issue ([#9455](https://github.com/edwardkim/rhwp/issues/9455)) is solved. Details: [docs/rhwp-0.9-equations.md](docs/rhwp-0.9-equations.md)
+- [ ] rhwp 0.9 — 0.9.1 and 0.9.2 draw the characters in equations with private code points of the Hancom equation font (HyhwpEQ), so equations break on computers without it. The update follows once the upstream issue ([#9455](https://github.com/edwardkim/rhwp/issues/9455)) is solved. Dependabot opens a pull request for each new version and the E2E tests check automatically whether equations are drawn correctly. Details: [docs/rhwp-0.9-equations.md](docs/rhwp-0.9-equations.md)
 - [ ] More translations
 
 Ideas and requests are welcome in the [issues](https://github.com/azxcv24/nextcloud_hwp_viewer/issues).
@@ -251,6 +266,8 @@ npm run watch          # rebuild js/ on changes
 npm run lint           # ESLint
 npm run stylelint      # Stylelint
 npm run notices        # regenerate THIRD_PARTY_NOTICES.md from the build
+npm run test:e2e:demo  # E2E test of the online demo (after npm run build:demo)
+scripts/e2e-nextcloud.sh 35   # start Nextcloud 35 in Docker and run the E2E test (after npm run build)
 npm run build:demo     # build the online demo into demo-dist/ (try it with npx serve demo-dist)
 
 composer install       # PHP development tools

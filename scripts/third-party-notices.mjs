@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * SPDX-FileCopyrightText: bk <jeon@bokwang.dev>
  * SPDX-License-Identifier: AGPL-3.0-or-later
@@ -45,8 +44,7 @@ function packageDir(source) {
 }
 
 if (!fs.existsSync(jsDir)) {
-	console.error('js/ does not exist, run `npm run build` first')
-	process.exit(1)
+	throw new Error(`${jsDirName}/ does not exist, run the build first`)
 }
 
 /** @type {Map<string, Set<string>>} package dir => shipped files */
@@ -64,8 +62,7 @@ for (const file of fs.readdirSync(jsDir).filter((name) => name.endsWith('.js.map
 	}
 }
 if (packages.size === 0) {
-	console.error('No bundled packages found in js/*.map, is this a production build with source maps?')
-	process.exit(1)
+	throw new Error(`No bundled packages found in ${jsDirName}/*.map, is this a production build with source maps?`)
 }
 
 /**
@@ -180,7 +177,7 @@ if (check) {
 	const current = fs.existsSync(output) ? fs.readFileSync(output, 'utf8') : ''
 	if (current !== content) {
 		console.error('THIRD_PARTY_NOTICES.md is outdated, run `npm run build && npm run notices`')
-		process.exit(1)
+		process.exitCode = 1
 	}
 	console.info('THIRD_PARTY_NOTICES.md is up to date')
 } else {
