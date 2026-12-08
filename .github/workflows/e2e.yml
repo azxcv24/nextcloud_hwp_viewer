@@ -32,9 +32,9 @@ jobs:
       matrix:
         nextcloud: ['31', '32', '33', '34', '35']
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -45,7 +45,7 @@ jobs:
       - run: scripts/e2e-nextcloud.sh ${{ matrix.nextcloud }}
 
       - if: failure()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-nextcloud-${{ matrix.nextcloud }}
           path: e2e-results
@@ -55,9 +55,9 @@ jobs:
     name: Online demo
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -70,7 +70,7 @@ jobs:
           E2E_OUT: e2e-results/demo
 
       - if: failure()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-demo
           path: e2e-results
