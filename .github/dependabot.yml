@@ -11,6 +11,21 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
+    ignore:
+      # Nextcloud's Viewer (up to Nextcloud 35) runs Vue 2: stay on the Vue 2 toolchain
+      - dependency-name: vue
+        update-types: ['version-update:semver-major']
+      - dependency-name: vue-template-compiler
+        update-types: ['version-update:semver-major']
+      - dependency-name: vue-loader
+        update-types: ['version-update:semver-major']
+      # 9.x is a flat config for Vue 3 projects, 2.x needs Babel 8
+      - dependency-name: '@nextcloud/eslint-config'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@nextcloud/babel-config'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@nextcloud/webpack-vue-config'
+        update-types: ['version-update:semver-major']
     groups:
       nextcloud-libraries:
         patterns:
