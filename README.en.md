@@ -22,7 +22,7 @@ SPDX-License-Identifier: CC0-1.0
 
 **[▶ Try it in the online demo](https://azxcv24.github.io/nextcloud_hwp_viewer/)** — open an HWP file in your browser, nothing to install
 
-<img src="docs/demo.gif" width="860" alt="Opening an HWP document from the file list, scrolling and zooming">
+<img src="docs/demo.gif" width="860" alt="Opening an HWP document from the file list, selecting text and searching for a word">
 
 </div>
 
@@ -43,17 +43,22 @@ running as WebAssembly. Documents are **never sent to an external service**.
 | 📄 **One click** | Click a `.hwp` / `.hwpx` file in the Files app and it opens in the Nextcloud Viewer |
 | 🧩 **Faithful rendering** | Tables, images, equations, columns, headers, footers and footnotes (as supported by rhwp) |
 | 🔍 **Viewer tools** | Previous/next page, page number input, zoom, fit to width, `Ctrl` + wheel zoom |
+| ✂️ **Select and copy** | Select text with the mouse, paste tables cell by cell into a spreadsheet, copy the whole document with `Ctrl` + `A` |
+| 🔎 **Search** | `Ctrl` + `F` finds text everywhere, including tables and equations, and highlights every match |
+| 🖨️ **Print** | Prints all pages in the paper size of the document, or saves them as PDF from the print dialog |
+| 🖼️ **Thumbnails** | The file list shows the picture of the first page that Hangul stores in the document (not for protected documents) |
+| ♿ **Accessible** | Screen readers get paragraphs, tables, equations and picture descriptions; navigation, zoom, search and printing work with the keyboard |
 | 🔒 **Protected documents** | Enter the password to open password-protected HWP/HWPX files |
 | 🔗 **Share links** | Works for recipients of public share links (files and folders) |
 | ⚡ **Lightweight** | Only the pages on screen are drawn; the renderer is downloaded once, on first use |
 | 🛡️ **Secure** | The WebAssembly CSP exception is added only to pages that show the viewer |
-| 🇰🇷 **Korean** | Korean translation and a document icon for HWP files in the file list |
+| 🇰🇷 **Korean** | Korean translation included |
 
 ## Screenshots
 
-| A document with tables | File list |
+| Search | Thumbnails in the file list |
 |---|---|
-| ![A document with tables](screenshots/viewer-tables.png) | ![HWP files in the file list](screenshots/files.png) |
+| ![Matches highlighted in a document with tables](screenshots/search.png) | ![HWP files with thumbnails in the file list](screenshots/files.png) |
 
 ## Installation
 
@@ -108,18 +113,23 @@ sudo -u www-data php /var/www/nextcloud/occ app:enable hwpviewerapp
 | Nextcloud | Status |
 |-----------|--------|
 | 31 to 35 | ✅ Supported — E2E tests pass on 31.0.14, 32.0.15, 33.0.11, 34.0.6 and 35.0.3 |
-| 36 | ⏳ Planned (not released yet; the Viewer changes how handlers are loaded) |
+| 36 | 🧪 Ready — E2E tests pass on the development version of 2026-12-23. It will be added to the supported versions after its release |
 
 The [E2E tests](.github/workflows/e2e.yml) start each Nextcloud version for every commit and check in a real browser:
-upload, MIME type registration, opening documents, page navigation and zoom, equations, password-protected
-documents, damaged files, public share links and the scope of the CSP rule.
+upload, MIME type registration, thumbnails, opening documents, page navigation and zoom, equations, selecting and
+copying text, search, printing, content for screen readers, password-protected and damaged files, public share links
+and the scope of the CSP rule. The next version of Nextcloud is checked [every week](.github/workflows/nextcloud-next.yml).
 
-Any current Chrome, Edge, Firefox or Safari with WebAssembly support works.
+Current versions of Chrome, Edge, Firefox and Safari are supported. The online demo, which uses the same viewer,
+is tested automatically in Chromium, Firefox and WebKit (the engine of Safari).
 The **Viewer** app, shipped and enabled by default in Nextcloud, is required.
 This is an app for the Nextcloud web interface; the Nextcloud mobile and desktop apps open files with programs installed on the device.
 
 > [!NOTE]
-> The ONLYOFFICE integration app supports HWP/HWPX too. Which app opens the file when both are installed has not been checked.
+> The ONLYOFFICE integration app supports HWP/HWPX too, and both can be installed together (checked with ONLYOFFICE 10.2.1).
+> Clicking a file opens it in this app, and **Open in ONLYOFFICE** in the file menu opens it there. If an admin
+> enables `hwp` and `hwpx` as default formats in the ONLYOFFICE settings, it is the other way round: ONLYOFFICE opens
+> the file, and **View** in the file menu opens it in this app.
 
 ## How it works
 
@@ -144,6 +154,7 @@ sequenceDiagram
     R-->>H: Page count and page sizes
     loop Only visible pages, one per animation frame
         H->>R: Draw the page to a canvas
+        R-->>H: Text and its position (for selection, search and screen readers)
     end
 ```
 
@@ -162,21 +173,27 @@ flowchart TB
         LL --> PS["ViewerPageState"]
         PS --> CL["CspListener<br/>allows wasm-unsafe-eval"]
     end
+    subgraph preview["Thumbnails in the file list"]
+        direction LR
+        PP["HwpPreviewProvider"] --> PR["PreviewImageReader<br/>picture stored in the document"]
+    end
 ```
 
 - **MIME types:** Nextcloud does not know the `.hwp` extension. On install the app registers `.hwp` → `application/x-hwp` and `.hwpx` → `application/hwp+zip` with a document icon. Mappings an admin already defined are kept, and uninstalling removes only what the app added. Nothing in `core/` is modified, so the code integrity check keeps passing.
 - **Least privilege CSP:** running WebAssembly needs `'wasm-unsafe-eval'` in the page's Content Security Policy. It is only added to pages that actually load the viewer script (Files, share links, ...), never to other pages such as the admin settings.
-- **Lazy loading:** pages only get a script of about 150 KB. The 11 MB renderer (4.4 MB gzipped) is downloaded the first time an HWP file is opened.
+- **Lazy loading:** pages only get a script of about 200 KB. The 30 MB renderer (11.5 MB gzipped) is downloaded the first time an HWP file is opened and cached by the browser after that.
+- **Thumbnails:** nothing is rendered on the server. The app only takes out the picture that Hangul stored in the document, which needs no additional software and a few milliseconds per file.
+- **Long documents:** only visible pages are drawn, and pages that scrolled away free their memory. Measured with a 550 page document: about 4 seconds to open, 0.2 seconds to jump to any page, 60 MB of memory for the renderer.
 
 ### Tech stack
 
 | Area | Technology |
 |------|------------|
-| Rendering engine | [rhwp](https://github.com/edwardkim/rhwp) 0.8.7 (Rust → WebAssembly) |
+| Rendering engine | [rhwp](https://github.com/edwardkim/rhwp) 0.9.3 (Rust → WebAssembly) |
 | Frontend | Vue 2.7 (Nextcloud Viewer handler), Canvas 2D, IntersectionObserver |
-| Backend | PHP 8.1+, Nextcloud App Framework (event listeners, repair steps) |
+| Backend | PHP 8.1+, Nextcloud App Framework (event listeners, preview provider, repair steps) |
 | Build | webpack 5, `@nextcloud/webpack-vue-config` |
-| Quality | ESLint, Stylelint, PHP-CS-Fixer, Psalm, PHPUnit, Playwright E2E, REUSE, Dependabot |
+| Quality | ESLint, Stylelint, PHP-CS-Fixer, Psalm, PHPUnit, Node test runner, Playwright E2E, REUSE, Dependabot |
 | CI/CD | GitHub Actions (checks, build and release automation), GitHub Pages (online demo) |
 
 ## Troubleshooting
@@ -241,19 +258,27 @@ No external service or CDN is contacted.
 <details>
 <summary>What about share links with "Hide download"?</summary>
 
-Viewing still works. Nextcloud hides the download button, but drawing a document in the browser needs its data
+Viewing and searching still work, printing and copying text are turned off (like in the PDF viewer of Nextcloud). Nextcloud hides the download button, but drawing a document in the browser needs its data
 in the visitor's browser (the PDF viewer works the same way). For content that must stay protected, use access
 rights instead of a public link.
 
 </details>
 
+<details>
+<summary>The file list shows an icon instead of a thumbnail</summary>
+
+The document contains no picture of its first page. Hangul stores one in most documents, other programs may leave it
+out or save an empty one. Password-protected documents only get an icon on purpose, so their content is not revealed.
+
+</details>
+
 ## Roadmap
 
-- [ ] Text selection and search
-- [ ] Print / save as PDF
-- [ ] Thumbnails in the file list (from the preview image stored in documents)
-- [ ] Nextcloud 36 support (new way of loading Viewer handlers)
-- [ ] rhwp 0.9 — 0.9.1 and 0.9.2 draw the characters in equations with private code points of the Hancom equation font (HyhwpEQ), so equations break on computers without it. The update follows once the upstream issue ([#9455](https://github.com/edwardkim/rhwp/issues/9455)) is solved. Dependabot opens a pull request for each new version and the E2E tests check automatically whether equations are drawn correctly. Details: [docs/rhwp-0.9-equations.md](docs/rhwp-0.9-equations.md)
+- [x] Text selection and search
+- [x] Print / save as PDF
+- [x] Thumbnails in the file list
+- [x] rhwp 0.9 — skipped 0.9.1 and 0.9.2, which break equations, and updated to 0.9.3. Details: [docs/rhwp-0.9-equations.md](docs/rhwp-0.9-equations.md)
+- [ ] Official support for Nextcloud 36 (the code is ready, to be checked after its release)
 - [ ] More translations
 
 Ideas and requests are welcome in the [issues](https://github.com/azxcv24/nextcloud_hwp_viewer/issues).
@@ -265,9 +290,11 @@ npm ci
 npm run watch          # rebuild js/ on changes
 npm run lint           # ESLint
 npm run stylelint      # Stylelint
-npm run notices        # regenerate THIRD_PARTY_NOTICES.md from the build
+npm run test:unit      # JavaScript unit tests
+npm run notices        # regenerate THIRD_PARTY_NOTICES.md and third_party/ from the build
 npm run test:e2e:demo  # E2E test of the online demo (after npm run build:demo)
 scripts/e2e-nextcloud.sh 35   # start Nextcloud 35 in Docker and run the E2E test (after npm run build)
+scripts/e2e-nextcloud.sh master   # E2E test with the development version of Nextcloud
 npm run build:demo     # build the online demo into demo-dist/ (try it with npx serve demo-dist)
 
 composer install       # PHP development tools
@@ -297,20 +324,22 @@ docker exec -u www-data nc php occ app:enable hwpviewerapp
 ```text
 appinfo/info.xml                 App metadata, supported versions, install/uninstall steps
 lib/
-├── AppInfo/Application.php      Registers the event listeners
+├── AppInfo/Application.php      Registers the event listeners and the preview provider
 ├── Listener/                    Adds the viewer script, adds the CSP rule on viewer pages only
 ├── MimeType/                    Registers the .hwp/.hwpx MIME types
 ├── Migration/                   Repair steps run on install and uninstall
+├── Preview/                     Thumbnails: reads the picture in HWP (compound file) and HWPX (ZIP)
 └── Service/ViewerPageState.php  Per-request state (does this page have the viewer?)
 src/
-├── main.js                      Registers the Viewer handler
+├── main.js                      Registers the Viewer handler (Nextcloud 31 to 35)
+├── init.js, viewerElement.js    Registers the Viewer handler (Nextcloud 36 and newer)
 ├── views/HwpViewer.vue          The viewer (page rendering, toolbar, password prompt)
-└── services/                    Loading rhwp, recognising errors
+└── services/                    Loading rhwp, text positions and search, text layer, printing, errors
 l10n/                            Translations (Korean)
 demo/                            Online demo (same viewer component, GitHub Pages)
-tests/                           PHPUnit unit tests
-scripts/third-party-notices.mjs  Generates THIRD_PARTY_NOTICES.md
-third_party/rhwp/                rhwp license and list of Rust crates
+tests/                           PHPUnit and JavaScript unit tests, E2E tests in a browser
+scripts/                         License notices, E2E test server
+third_party/rhwp/                Licenses of rhwp and what it contains
 ```
 
 ### Releasing
@@ -335,7 +364,7 @@ Third-party components shipped in the release archive:
 
 | Component | License |
 |-----------|---------|
-| [rhwp](https://github.com/edwardkim/rhwp) (`@rhwp/core`, WebAssembly) | MIT — Rust crates it contains are listed in [`third_party/rhwp`](third_party/rhwp) |
+| [rhwp](https://github.com/edwardkim/rhwp) (`@rhwp/core`, WebAssembly) | MIT — the Rust crates and equation glyph outlines (GUST Font License) it contains are listed in [`third_party/rhwp`](third_party/rhwp) |
 | Nextcloud libraries (`@nextcloud/axios`, `l10n`, `router`, ...) | GPL-3.0-or-later |
 | axios, escape-html, process, css-loader/style-loader/vue-loader runtime | MIT |
 | DOMPurify | MPL-2.0 or Apache-2.0 (used under Apache-2.0) |

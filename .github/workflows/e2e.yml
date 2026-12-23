@@ -3,7 +3,7 @@
 name: E2E
 
 # Opens documents in a real browser: in every supported Nextcloud version and
-# in the online demo. Also fails when a renderer update draws equations with
+# in the online demo (also in Firefox and WebKit). Also fails when a renderer update draws equations with
 # Hancom font code points (see docs/rhwp-0.9-equations.md).
 on:
   push:
@@ -32,9 +32,9 @@ jobs:
       matrix:
         nextcloud: ['31', '32', '33', '34', '35']
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -45,33 +45,39 @@ jobs:
       - run: scripts/e2e-nextcloud.sh ${{ matrix.nextcloud }}
 
       - if: failure()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: e2e-nextcloud-${{ matrix.nextcloud }}
           path: e2e-results
           retention-days: 7
 
   demo:
-    name: Online demo
+    name: Online demo in ${{ matrix.browser }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # WebKit is the engine of Safari
+        browser: [chromium, firefox, webkit]
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
 
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
       - run: npm run build:demo
       - run: npm run test:e2e:demo
         env:
+          E2E_BROWSER: ${{ matrix.browser }}
           E2E_OUT: e2e-results/demo
 
       - if: failure()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
-          name: e2e-demo
+          name: e2e-demo-${{ matrix.browser }}
           path: e2e-results
           retention-days: 7
