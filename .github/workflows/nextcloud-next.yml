@@ -1,0 +1,41 @@
+# SPDX-FileCopyrightText: bk <jeon@bokwang.dev>
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: Next Nextcloud version
+
+# Tests the app every week with the development version of Nextcloud, to learn
+# about changes before they are released. Not part of the checks of a change,
+# because that version can be broken for reasons outside of this repository.
+on:
+  schedule:
+    - cron: '23 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  NEXTCLOUD_IMAGE: mirror.gcr.io/library/nextcloud
+
+jobs:
+  nextcloud:
+    name: Nextcloud master
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: scripts/e2e-nextcloud.sh master
+
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-nextcloud-master
+          path: e2e-results
+          retention-days: 7

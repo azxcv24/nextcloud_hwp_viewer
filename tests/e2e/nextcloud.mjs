@@ -11,9 +11,8 @@
 
 import fs from 'node:fs'
 import process from 'node:process'
-import { chromium } from 'playwright'
 
-import { assert, CANVAS_TEXT_RECORDER, drawnText, FIXTURE_PASSWORD, FIXTURES, OUT_DIR, runSteps, SAMPLE } from './helpers.mjs'
+import { assert, CANVAS_TEXT_RECORDER, COPY_RECORDER, drawnText, FIXTURE_PASSWORD, FIXTURES, launchBrowser, OUT_DIR, PRINT_RECORDER, runSteps, SAMPLE, viewerSteps } from './helpers.mjs'
 
 const BASE = (process.env.NC_URL ?? 'http://localhost:8080').replace(/\/$/, '')
 const USER = process.env.NC_USER ?? 'admin'
@@ -48,9 +47,18 @@ async function contentType(name) {
 	return (await response.text()).match(/<d:getcontenttype>([^<]*)</)?.[1]
 }
 
-const browser = await chromium.launch()
+/**
+ * @return {Promise<number>} major version of the server
+ */
+async function majorVersion() {
+	return parseInt((await (await fetch(`${BASE}/status.php`)).json()).version, 10)
+}
+
+const browser = await launchBrowser()
 const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US' })
 await context.addInitScript(CANVAS_TEXT_RECORDER)
+await context.addInitScript(COPY_RECORDER)
+await context.addInitScript(PRINT_RECORDER)
 const page = await context.newPage()
 const anonymous = await browser.newContext({ viewport: { width: 1280, height: 900 } })
 const publicPage = await anonymous.newPage()
@@ -76,23 +84,69 @@ async function openFile(name) {
  */
 async function closeViewer() {
 	await page.keyboard.press('Escape')
-	await page.locator('#viewer').waitFor({ state: 'detached', timeout: 15000 }).catch(() => {})
+	await page.locator('.hwp-viewer').first().waitFor({ state: 'detached', timeout: 15000 })
 }
 
-let shareUrl = null
+/**
+ * @param {string} name file name in the test folder
+ * @return {Promise<Response>} the thumbnail Nextcloud makes for the file list
+ */
+async function thumbnail(name) {
+	const query = new URLSearchParams({ file: `/${FOLDER}/${name}`, x: '256', y: '256', a: '1' })
+	return fetch(`${BASE}/index.php/core/preview.png?${query}`, { headers: { Authorization: AUTH } })
+}
+
+/**
+ * @param {string} path path of the file or folder
+ * @param {object} options more parameters for the share
+ * @return {Promise<string>} address of a new public share link
+ */
+async function createShareLink(path, options = {}) {
+	const response = await fetch(`${BASE}/ocs/v2.php/apps/files_sharing/api/v1/shares?format=json`, {
+		method: 'POST',
+		headers: { Authorization: AUTH, 'OCS-APIRequest': 'true', 'Content-Type': 'application/x-www-form-urlencoded' },
+		body: new URLSearchParams({ path, shareType: '3', permissions: '1', ...options }),
+	})
+	const data = (await response.json())?.ocs?.data
+	assert(data?.url, `could not create a share link (${response.status})`)
+	if (options.hideDownload) {
+		const update = await fetch(`${BASE}/ocs/v2.php/apps/files_sharing/api/v1/shares/${data.id}?format=json`, {
+			method: 'PUT',
+			headers: { Authorization: AUTH, 'OCS-APIRequest': 'true', 'Content-Type': 'application/x-www-form-urlencoded' },
+			body: new URLSearchParams({ hideDownload: 'true' }),
+		})
+		assert(update.ok, `could not hide the download (${update.status})`)
+	}
+	return data.url
+}
 
 console.info(`Testing ${BASE}`)
 await runSteps([page, publicPage], [
 	['upload test documents over WebDAV', async () => {
 		await dav('MKCOL', DAV)
 		await dav('PUT', `${DAV}/sample.hwp`, fs.readFileSync(SAMPLE))
+		await dav('PUT', `${DAV}/sample.hwpx`, fs.readFileSync(`${FIXTURES}/sample.hwpx`))
 		await dav('PUT', `${DAV}/password.hwp`, fs.readFileSync(`${FIXTURES}/password.hwp`))
 		await dav('PUT', `${DAV}/broken.hwp`, 'this is not an HWP document')
 	}],
 
-	['.hwp files get the MIME type registered by the app', async () => {
-		const type = await contentType('sample.hwp')
-		assert(type === 'application/x-hwp', `content type is ${type}`)
+	['.hwp and .hwpx files get the MIME types registered by the app', async () => {
+		const hwp = await contentType('sample.hwp')
+		assert(hwp === 'application/x-hwp', `content type of .hwp is ${hwp}`)
+		const hwpx = await contentType('sample.hwpx')
+		assert(hwpx === 'application/hwp+zip', `content type of .hwpx is ${hwpx}`)
+	}],
+
+	['thumbnails show the first page, but not of protected documents', async () => {
+		for (const name of ['sample.hwp', 'sample.hwpx']) {
+			const response = await thumbnail(name)
+			const type = response.headers.get('content-type')
+			assert(response.status === 200 && type.startsWith('image/'), `${name} answered ${response.status} ${type}`)
+		}
+		for (const name of ['password.hwp', 'broken.hwp']) {
+			const response = await thumbnail(name)
+			assert(response.status === 404, `${name} answered ${response.status}`)
+		}
 	}],
 
 	['log in', async () => {
@@ -106,6 +160,10 @@ await runSteps([page, publicPage], [
 	['the WebAssembly CSP rule is only added where the viewer is loaded', async () => {
 		const files = await page.goto(`${BASE}/apps/files/`)
 		assert((files.headers()['content-security-policy'] ?? '').includes("'wasm-unsafe-eval'"), 'Files page has no wasm-unsafe-eval')
+		if (await majorVersion() >= 36) {
+			// Files can be opened from every page there
+			return
+		}
 		const admin = await page.goto(`${BASE}/settings/admin`)
 		assert(!(admin.headers()['content-security-policy'] ?? '').includes("'wasm-unsafe-eval'"), 'Admin settings page has wasm-unsafe-eval')
 	}],
@@ -124,12 +182,23 @@ await runSteps([page, publicPage], [
 		assert(pua.length === 0, `drew private use characters: ${pua.slice(0, 5).join(', ')} (see docs/rhwp-0.9-equations.md)`)
 	}],
 
+	...viewerSteps(page),
+
 	['go to the next page and zoom in', async () => {
+		await page.locator('.hwp-viewer__page-input').fill('1')
+		await page.keyboard.press('Enter')
 		await page.locator('.hwp-viewer__button').nth(1).click()
 		await page.waitForFunction(() => document.querySelector('.hwp-viewer__page-input')?.value === '2', null, { timeout: 10000 })
 		const before = await page.locator('.hwp-viewer__zoom-label').innerText()
 		await page.locator('.hwp-viewer__button').nth(3).click()
 		await page.waitForFunction((before) => document.querySelector('.hwp-viewer__zoom-label')?.textContent.trim() !== before, before, { timeout: 10000 })
+		await closeViewer()
+	}],
+
+	['open an HWPX document', async () => {
+		await openFile('sample.hwpx')
+		await page.locator('.hwp-viewer__page canvas').first().waitFor({ timeout: 60000 })
+		await page.locator('.hwp-viewer__paragraph', { hasText: 'HWP Viewer 데모 문서' }).first().waitFor({ state: 'attached', timeout: 5000 })
 		await closeViewer()
 	}],
 
@@ -153,16 +222,20 @@ await runSteps([page, publicPage], [
 	}],
 
 	['open a document from a public share link', async () => {
-		const response = await fetch(`${BASE}/ocs/v2.php/apps/files_sharing/api/v1/shares?format=json`, {
-			method: 'POST',
-			headers: { Authorization: AUTH, 'OCS-APIRequest': 'true', 'Content-Type': 'application/x-www-form-urlencoded' },
-			body: new URLSearchParams({ path: `/${FOLDER}`, shareType: '3', permissions: '1' }),
-		})
-		shareUrl = (await response.json())?.ocs?.data?.url
-		assert(shareUrl, `could not create a share link (${response.status})`)
+		const shareUrl = await createShareLink(`/${FOLDER}`)
 		await publicPage.goto(shareUrl)
 		await publicPage.locator('[data-cy-files-list-row-name="sample.hwp"] .files-list__row-name').first().click({ timeout: 60000 })
 		await publicPage.locator('.hwp-viewer__page canvas').first().waitFor({ timeout: 60000 })
+	}],
+
+	['a share link that hides downloads offers no printing and copying', async () => {
+		await publicPage.goto(await createShareLink(`/${FOLDER}`, { hideDownload: true }))
+		await publicPage.locator('[data-cy-files-list-row-name="sample.hwp"] .files-list__row-name').first().click({ timeout: 60000 })
+		await publicPage.locator('.hwp-viewer__page canvas').first().waitFor({ timeout: 60000 })
+		assert(await publicPage.locator('.hwp-viewer__button--search').count() === 1, 'search is missing')
+		assert(await publicPage.locator('.hwp-viewer__button--print').count() === 0, 'printing is offered')
+		const selectable = await publicPage.locator('.hwp-viewer__text').first().evaluate((element) => getComputedStyle(element).userSelect)
+		assert(selectable === 'none', 'text can be selected')
 	}],
 
 	['no JavaScript errors on the page', async () => {

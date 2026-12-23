@@ -11,19 +11,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-23
+
 ### Added
 
-- End-to-end tests in a real browser for Nextcloud 31, 32, 33, 34 and 35 and for the online demo,
-  run in CI for every change: upload, MIME types, opening and navigating documents, equations,
-  password-protected and damaged files, public share links and the scope of the CSP rule.
-- The E2E tests fail when equations are drawn with Hancom font code points, so an rhwp update that
-  still has this problem (0.9.1 and 0.9.2 do) cannot be merged unnoticed.
-- Dependabot for npm, Composer and GitHub Actions updates.
-
+- Select text in documents and copy it. Copied tables can be pasted cell by cell into a spreadsheet,
+  and `Ctrl` + `A` copies the whole document.
+- Search in the document with `Ctrl` + `F`: finds text in the body, tables, headers, footers and
+  equations, highlights every match and stays responsive on documents with hundreds of pages.
+- Print all pages in the paper size of the document, or save them as PDF from the print dialog.
+- Thumbnails in the file list, made from the picture of the first page that Hangul stores in
+  documents. Password-protected documents keep their icon.
+- Content for screen readers: paragraphs, tables, equations and the picture descriptions of the author.
+- Ready for Nextcloud 36: registers a handler for its new viewer. Tested with the development
+  version, which CI now checks every week. Nextcloud 36 is added to `info.xml` after its release.
+- Share links that hide the download no longer offer printing and copying, like the PDF viewer.
+- A clear message when the owner of a shared file does not allow downloading it.
 - Online demo on GitHub Pages: open HWP/HWPX files in the browser without Nextcloud,
   with the same viewer component and a sample document written for the demo.
+- End-to-end tests in a real browser for Nextcloud 31 to 35 and for the online demo, which is also
+  tested in Firefox and WebKit. They fail when an rhwp update draws equations with Hancom font code points.
+- Unit tests for the text and search code, and for reading damaged documents on the server.
+- Dependabot for npm, Composer and GitHub Actions updates.
 
-## [0.1.1] - 2026-11-24
+### Changed
+
+- Updated rhwp from 0.8.7 to 0.9.3, which places exponents, braces, quotation marks and footnote
+  numbers more like Hangul. The renderer grew to 30 MB (11.5 MB compressed); browsers cache it.
+  See [docs/rhwp-0.9-equations.md](docs/rhwp-0.9-equations.md) for why 0.9.1 and 0.9.2 were skipped.
+- `third_party/rhwp/` now contains the license texts of everything in the renderer and is checked in CI.
+
+## 0.1.1 - 2026-11-24 (not released separately, part of 0.2.0)
 
 No changes to the viewer itself. This release completes the license information
 of the release archive and prepares the repository for the public.
@@ -60,6 +78,6 @@ First release.
 - Korean translation.
 - Supports Nextcloud 31 to 35.
 
-[Unreleased]: https://github.com/azxcv24/nextcloud_hwp_viewer/compare/v0.1.1...HEAD
-[0.1.1]: https://github.com/azxcv24/nextcloud_hwp_viewer/compare/v0.1.0...v0.1.1
+[Unreleased]: https://github.com/azxcv24/nextcloud_hwp_viewer/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/azxcv24/nextcloud_hwp_viewer/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/azxcv24/nextcloud_hwp_viewer/releases/tag/v0.1.0

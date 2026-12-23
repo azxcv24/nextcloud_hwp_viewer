@@ -9,9 +9,8 @@
 import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
-import { chromium } from 'playwright'
 
-import { assert, CANVAS_TEXT_RECORDER, drawnText, FIXTURE_PASSWORD, FIXTURES, OUT_DIR, runSteps } from './helpers.mjs'
+import { assert, CANVAS_TEXT_RECORDER, COPY_RECORDER, drawnText, FIXTURE_PASSWORD, FIXTURES, launchBrowser, OUT_DIR, PRINT_RECORDER, runSteps, viewerSteps } from './helpers.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..', 'demo-dist')
 const PREFIX = '/nextcloud_hwp_viewer/'
@@ -33,9 +32,11 @@ const server = http.createServer((request, response) => {
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
 const URL_ = `http://127.0.0.1:${server.address().port}${PREFIX}`
 
-const browser = await chromium.launch()
+const browser = await launchBrowser()
 const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'ko-KR' })
 await context.addInitScript(CANVAS_TEXT_RECORDER)
+await context.addInitScript(COPY_RECORDER)
+await context.addInitScript(PRINT_RECORDER)
 const page = await context.newPage()
 const errors = []
 page.on('pageerror', (error) => errors.push(error.message))
@@ -61,12 +62,23 @@ await runSteps([page], [
 		assert(pua.length === 0, `drew private use characters: ${pua.slice(0, 5).join(', ')} (see docs/rhwp-0.9-equations.md)`)
 	}],
 
+	...viewerSteps(page),
+
 	['open a password protected file picked by the visitor', async () => {
 		await page.locator('.demo__viewer-bar .demo__button').click()
 		await page.locator('.demo__file-input').setInputFiles(path.join(FIXTURES, 'password.hwp'))
 		await page.locator('.hwp-viewer__password input[type=password]').fill(FIXTURE_PASSWORD)
 		await page.click('.hwp-viewer__password button[type=submit]')
 		await page.locator('.hwp-viewer__page canvas').first().waitFor({ timeout: 30000 })
+	}],
+
+	['the controls fit on a phone', async () => {
+		await page.setViewportSize({ width: 360, height: 700 })
+		await page.locator('.hwp-viewer__button--search').click()
+		for (const selector of ['.hwp-viewer__toolbar', '.hwp-viewer__search']) {
+			const { scroll, client } = await page.locator(selector).evaluate((element) => ({ scroll: element.scrollWidth, client: element.clientWidth }))
+			assert(scroll <= client, `${selector} is ${scroll}px wide, but there are only ${client}px`)
+		}
 	}],
 
 	['no JavaScript errors on the page', async () => {

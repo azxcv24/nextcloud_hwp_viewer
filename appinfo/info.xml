@@ -12,13 +12,16 @@
 
 - Click a `.hwp` or `.hwpx` file to view it in the built-in viewer
 - Rendering happens entirely in your browser with [rhwp](https://github.com/edwardkim/rhwp) (Rust + WebAssembly). No document is sent to an external service.
+- Select and copy text, search in the document and print it
+- Thumbnails in the file list
 - Works for files in your own storage and for public share links
 - Password-protected documents are supported
+- Accessible: screen readers get the text, tables and equations of the document
 
-한글(HWP/HWPX) 문서를 Nextcloud 파일 앱에서 바로 열어 볼 수 있습니다. 문서는 브라우저 안에서만 렌더링되며 외부 서버로 전송되지 않습니다.
+한글(HWP/HWPX) 문서를 Nextcloud 파일 앱에서 바로 열어 보고, 글자를 복사하거나 문서에서 찾고, 인쇄할 수 있습니다. 문서는 브라우저 안에서만 렌더링되며 외부 서버로 전송되지 않습니다.
 
 "한글", "한컴", "HWP", "HWPX" are registered trademarks of Hancom Inc. This app is not affiliated with or endorsed by Hancom Inc.]]></description>
-    <version>0.1.1</version>
+    <version>0.2.0</version>
     <licence>agpl</licence>
     <author mail="jeon@bokwang.dev">bk</author>
     <namespace>HwpViewerApp</namespace>
@@ -33,7 +36,7 @@
     <bugs>https://github.com/azxcv24/nextcloud_hwp_viewer/issues</bugs>
     <repository type="git">https://github.com/azxcv24/nextcloud_hwp_viewer.git</repository>
     <screenshot>https://raw.githubusercontent.com/azxcv24/nextcloud_hwp_viewer/main/screenshots/viewer.png</screenshot>
-    <screenshot>https://raw.githubusercontent.com/azxcv24/nextcloud_hwp_viewer/main/screenshots/viewer-tables.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/azxcv24/nextcloud_hwp_viewer/main/screenshots/search.png</screenshot>
     <screenshot>https://raw.githubusercontent.com/azxcv24/nextcloud_hwp_viewer/main/screenshots/files.png</screenshot>
     <dependencies>
         <nextcloud min-version="31" max-version="35"/>
