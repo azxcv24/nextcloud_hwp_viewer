@@ -4,6 +4,8 @@ name: CI
 
 on:
   push:
+    branches:
+      - main
   pull_request:
   workflow_dispatch:
 
@@ -51,6 +53,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           coverage: none
+          extensions: gd, mbstring, zip
           tools: composer
 
       - run: composer install --no-interaction --prefer-dist
