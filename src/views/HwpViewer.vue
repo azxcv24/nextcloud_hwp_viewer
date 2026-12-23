@@ -4,7 +4,7 @@
 -->
 
 <template>
-	<div class="hwp-viewer">
+	<div class="hwp-viewer" :class="{ 'hwp-viewer--restricted': restricted }">
 		<div v-if="pages.length > 0"
 			class="hwp-viewer__toolbar"
 			role="toolbar"
@@ -54,26 +54,86 @@
 				<svg viewBox="0 0 24 24" aria-hidden="true"><path :d="icons.zoomIn" /></svg>
 			</button>
 			<button type="button"
-				class="hwp-viewer__button"
+				class="hwp-viewer__button hwp-viewer__button--fit"
 				:title="t('hwpviewerapp', 'Fit to width')"
 				:aria-label="t('hwpviewerapp', 'Fit to width')"
 				@click="fitToWidth">
 				<svg viewBox="0 0 24 24" aria-hidden="true"><path :d="icons.fitWidth" /></svg>
 			</button>
+			<span class="hwp-viewer__separator" />
+			<button type="button"
+				class="hwp-viewer__button hwp-viewer__button--search"
+				:title="t('hwpviewerapp', 'Search in document')"
+				:aria-label="t('hwpviewerapp', 'Search in document')"
+				:aria-expanded="searchOpen ? 'true' : 'false'"
+				@click="toggleSearch">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path :d="icons.search" /></svg>
+			</button>
+			<button v-if="!restricted"
+				type="button"
+				class="hwp-viewer__button hwp-viewer__button--print"
+				:disabled="printing"
+				:title="t('hwpviewerapp', 'Print')"
+				:aria-label="t('hwpviewerapp', 'Print')"
+				@click="print">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path :d="icons.print" /></svg>
+			</button>
 		</div>
+
+		<form v-if="searchOpen"
+			class="hwp-viewer__search"
+			role="search"
+			@submit.prevent="nextMatch(1)"
+			@keydown.esc.stop.prevent="closeSearch">
+			<input ref="search"
+				v-model="query"
+				class="hwp-viewer__search-input"
+				type="text"
+				autocomplete="off"
+				spellcheck="false"
+				:placeholder="t('hwpviewerapp', 'Search in document')"
+				:aria-label="t('hwpviewerapp', 'Search in document')"
+				@input="onQueryInput"
+				@keydown.enter.shift.prevent="nextMatch(-1)">
+			<span class="hwp-viewer__search-count" role="status">{{ matchStatus }}</span>
+			<button type="button"
+				class="hwp-viewer__button"
+				:disabled="matchCount === 0"
+				:title="t('hwpviewerapp', 'Previous match')"
+				:aria-label="t('hwpviewerapp', 'Previous match')"
+				@click="nextMatch(-1)">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path :d="icons.up" /></svg>
+			</button>
+			<button type="submit"
+				class="hwp-viewer__button"
+				:disabled="matchCount === 0"
+				:title="t('hwpviewerapp', 'Next match')"
+				:aria-label="t('hwpviewerapp', 'Next match')">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path :d="icons.down" /></svg>
+			</button>
+			<button type="button"
+				class="hwp-viewer__button"
+				:title="t('hwpviewerapp', 'Close search')"
+				:aria-label="t('hwpviewerapp', 'Close search')"
+				@click="closeSearch">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><path :d="icons.close" /></svg>
+			</button>
+		</form>
 
 		<div ref="scroller"
 			class="hwp-viewer__scroller"
 			tabindex="0"
 			@scroll.passive="onScroll"
+			@mousedown="onMouseDown"
+			@copy="onCopy"
 			@keydown="onKeydown">
-			<div class="hwp-viewer__pages">
+			<div ref="pages" class="hwp-viewer__pages" :style="{ '--hwp-viewer-zoom': zoom }">
 				<div v-for="page in pages"
 					:key="page.index"
 					class="hwp-viewer__page"
 					:data-page="page.index"
 					:style="pageStyle(page)"
-					role="img"
+					role="group"
 					:aria-label="t('hwpviewerapp', 'Page {page}', { page: page.index + 1 })" />
 			</div>
 		</div>
@@ -81,6 +141,14 @@
 		<div v-if="loading" class="hwp-viewer__status">
 			<span class="icon-loading" />
 			<p>{{ t('hwpviewerapp', 'Loading document …') }}</p>
+		</div>
+
+		<div v-else-if="printing" class="hwp-viewer__status hwp-viewer__printing" role="status">
+			<span class="icon-loading" />
+			<p>{{ t('hwpviewerapp', 'Preparing to print: page {page} of {total}', { page: printedPages, total: pages.length }) }}</p>
+			<button type="button" @click="cancelPrint">
+				{{ t('hwpviewerapp', 'Cancel') }}
+			</button>
 		</div>
 
 		<form v-else-if="needsPassword"
@@ -116,27 +184,39 @@
 import {
 	mdiAlertCircleOutline,
 	mdiArrowExpandHorizontal,
+	mdiChevronDown,
 	mdiChevronLeft,
 	mdiChevronRight,
+	mdiChevronUp,
+	mdiClose,
 	mdiLockOutline,
+	mdiMagnify,
 	mdiMagnifyMinusOutline,
 	mdiMagnifyPlusOutline,
+	mdiPrinterOutline,
 } from '@mdi/js'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 
+import { createAccessibleText } from '../services/accessibleText.js'
 import { isPasswordRequired, isWrongPassword } from '../services/errors.js'
+import { DocumentText, textRects } from '../services/pageText.js'
+import { isDownloadHidden } from '../services/permissions.js'
+import { printPages } from '../services/print.js'
+import { createHighlightLayer, createTextLayer, selectedText } from '../services/textLayer.js'
 
 const ZOOM_STEPS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4]
 // Space between pages, in CSS pixels. Keep in sync with the stylesheet.
 const PAGE_GAP = 16
 // Browsers refuse to draw very large canvases; stay well below their limits.
 const MAX_CANVAS_PIXELS = 16 * 1024 * 1024
+// Wait for a pause in typing before searching.
+const SEARCH_DELAY_MS = 200
 
 let instanceCounter = 0
 
 /**
- * Load the renderer on first use, so that the 12 MB WebAssembly file is
+ * Load the renderer on first use, so that the 30 MB WebAssembly file is
  * only downloaded when someone actually opens an HWP document.
  *
  * @return {Promise<object>}
@@ -161,6 +241,14 @@ export default {
 			password: '',
 			errorMessage: '',
 			errorDetail: '',
+			searchOpen: false,
+			searching: false,
+			query: '',
+			matchCount: 0,
+			// Position of the current match, starting at 1
+			matchPosition: 0,
+			printing: false,
+			printedPages: 0,
 			minZoom: ZOOM_STEPS[0],
 			maxZoom: ZOOM_STEPS[ZOOM_STEPS.length - 1],
 			passwordInputId: `hwpviewerapp-password-${++instanceCounter}`,
@@ -172,6 +260,11 @@ export default {
 				fitWidth: mdiArrowExpandHorizontal,
 				lock: mdiLockOutline,
 				error: mdiAlertCircleOutline,
+				search: mdiMagnify,
+				print: mdiPrinterOutline,
+				up: mdiChevronUp,
+				down: mdiChevronDown,
+				close: mdiClose,
 			},
 		}
 	},
@@ -179,6 +272,25 @@ export default {
 	computed: {
 		zoomPercent() {
 			return Math.round(this.zoom * 100)
+		},
+
+		/**
+		 * The share hides downloads: no copying and printing.
+		 */
+		restricted() {
+			// Up to Nextcloud 35 the Viewer provides fileList and fileid,
+			// from Nextcloud 36 we get the node itself.
+			return isDownloadHidden(this.node ?? this.fileList?.find((file) => file.fileid === this.fileid))
+		},
+
+		matchStatus() {
+			if (this.query === '') {
+				return ''
+			}
+			if (this.matchCount === 0) {
+				return this.searching ? '…' : t('hwpviewerapp', 'No results')
+			}
+			return `${this.matchPosition} / ${this.matchCount}`
 		},
 	},
 
@@ -207,6 +319,12 @@ export default {
 		this.scrollFrame = null
 		this.resizeTimer = null
 		this.wheelDelta = 0
+		this.text = null
+		this.matches = []
+		this.searchTimer = null
+		this.searchAbort = null
+		this.printAbort = null
+		this.removePrintFrame = null
 		// 'auto': fit to width but never above 100%, 'fit': fit to width, 'manual'
 		this.zoomMode = 'auto'
 		this.loadStarted = false
@@ -216,6 +334,9 @@ export default {
 	mounted() {
 		this.$refs.scroller.addEventListener('wheel', this.onWheel, { passive: false })
 		window.addEventListener('resize', this.onResize)
+		// Before the shortcuts of Nextcloud and the browser
+		window.addEventListener('keydown', this.onWindowKeydown, { capture: true })
+		document.addEventListener('mouseup', this.onMouseUp)
 		if (this.active) {
 			this.load()
 		}
@@ -225,10 +346,16 @@ export default {
 		this.isDestroyed = true
 		this.$refs.scroller?.removeEventListener('wheel', this.onWheel)
 		window.removeEventListener('resize', this.onResize)
+		window.removeEventListener('keydown', this.onWindowKeydown, { capture: true })
+		document.removeEventListener('mouseup', this.onMouseUp)
 		this.observer?.disconnect()
 		cancelAnimationFrame(this.renderFrame)
 		cancelAnimationFrame(this.scrollFrame)
 		clearTimeout(this.resizeTimer)
+		clearTimeout(this.searchTimer)
+		this.searchAbort?.abort()
+		this.printAbort?.abort()
+		this.removePrintFrame?.()
 		this.freeDocument()
 	},
 
@@ -253,7 +380,11 @@ export default {
 				return
 			}
 			if (download.status === 'rejected') {
-				this.showError(t('hwpviewerapp', 'Could not download the file.'), download.reason?.message, download.reason)
+				// The server refuses downloads of files shared without download permission
+				const message = download.reason?.response?.status === 403
+					? t('hwpviewerapp', 'This file cannot be shown because its owner does not allow downloading it.')
+					: t('hwpviewerapp', 'Could not download the file.')
+				this.showError(message, download.reason?.message, download.reason)
 				return
 			}
 
@@ -305,16 +436,13 @@ export default {
 			}
 
 			try {
-				const pageCount = doc.pageCount()
-				const pages = []
-				for (let index = 0; index < pageCount; index++) {
-					const info = JSON.parse(doc.getPageInfo(index))
-					pages.push({ index, width: info.width, height: info.height })
-				}
+				const pages = JSON.parse(doc.getAllPageInfo())
+					.map(({ width, height }, index) => ({ index, width, height }))
 				if (pages.length === 0) {
 					throw new Error('The document has no pages')
 				}
 				this.pages = pages
+				this.text = new DocumentText(doc, pages.length)
 			} catch (error) {
 				this.showError(t('hwpviewerapp', 'This document could not be opened. It may be damaged or in an unsupported format.'), String(error?.message ?? error), error)
 				return
@@ -385,7 +513,8 @@ export default {
 		},
 
 		notifyLoaded() {
-			// Provided by the Viewer app
+			this.$emit('loaded')
+			// Provided by the Viewer app up to Nextcloud 35
 			if (typeof this.doneLoading === 'function') {
 				this.doneLoading()
 			}
@@ -398,6 +527,7 @@ export default {
 				// The WebAssembly object is already gone.
 			}
 			this.doc = null
+			this.text = null
 			this.bytes = null
 		},
 
@@ -432,12 +562,35 @@ export default {
 					this.visiblePages.add(index)
 				} else {
 					this.visiblePages.delete(index)
-					// Free the canvas memory of pages that scrolled away.
-					entry.target.replaceChildren()
-					this.renderedScale.delete(index)
+					this.clearPage(index, entry.target)
 				}
 			}
 			this.scheduleRender()
+		},
+
+		/**
+		 * Free the canvas memory of a page that scrolled away. Its text stays
+		 * as long as it is part of a selection that spans several pages.
+		 *
+		 * @param {number} index page index
+		 * @param {HTMLElement} element page element
+		 */
+		clearPage(index, element) {
+			const selection = document.getSelection()
+			const selected = selection && !selection.isCollapsed && selection.containsNode(element, true)
+			element.querySelectorAll(selected ? ':scope > :not(.hwp-viewer__text)' : ':scope > *').forEach((child) => {
+				if (child instanceof HTMLCanvasElement) {
+					this.releaseCanvas(child)
+				}
+				child.remove()
+			})
+			this.renderedScale.delete(index)
+		},
+
+		releaseCanvas(canvas) {
+			// Safari keeps the memory of removed canvases for a while
+			canvas.width = 0
+			canvas.height = 0
 		},
 
 		scheduleRender() {
@@ -487,6 +640,8 @@ export default {
 
 			const canvas = document.createElement('canvas')
 			canvas.className = 'hwp-viewer__canvas'
+			// See accessibleText.js for the content for screen readers.
+			canvas.setAttribute('aria-hidden', 'true')
 			try {
 				this.doc.renderPageToCanvas(index, canvas, scale)
 			} catch (error) {
@@ -497,7 +652,20 @@ export default {
 				element.replaceChildren(message)
 				return
 			}
-			element.replaceChildren(canvas)
+			const previous = element.querySelector('.hwp-viewer__canvas')
+			if (previous) {
+				// Only the zoom changed. The layers scale with it.
+				previous.replaceWith(canvas)
+				this.releaseCanvas(previous)
+				return
+			}
+			// The text may still be there, see clearPage()
+			const textLayer = element.querySelector('.hwp-viewer__text')
+			element.prepend(canvas, createAccessibleText(this.text.page(index), this.text.pictures(index)))
+			if (!textLayer) {
+				element.append(createTextLayer(page, this.text.page(index)))
+			}
+			this.updateHighlights(index)
 		},
 
 		/**
@@ -509,8 +677,11 @@ export default {
 		 */
 		renderScale(page) {
 			const wanted = this.zoom * (window.devicePixelRatio || 1)
-			const limit = Math.sqrt(MAX_CANVAS_PIXELS / Math.max(1, page.width * page.height))
-			return Math.round(Math.min(wanted, limit) * 1000) / 1000
+			return Math.round(Math.min(wanted, this.scaleLimit(page)) * 1000) / 1000
+		},
+
+		scaleLimit(page) {
+			return Math.sqrt(MAX_CANVAS_PIXELS / Math.max(1, page.width * page.height))
 		},
 
 		// Navigation ---------------------------------------------------------
@@ -565,7 +736,15 @@ export default {
 		},
 
 		onKeydown(event) {
-			if (event.target.tagName === 'INPUT' || event.altKey || event.metaKey) {
+			if (event.target.tagName === 'INPUT' || event.altKey) {
+				return
+			}
+			if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
+				event.preventDefault()
+				this.selectAll()
+				return
+			}
+			if (event.metaKey) {
 				return
 			}
 			if (event.key === '+' || event.key === '=') {
@@ -578,6 +757,245 @@ export default {
 				event.preventDefault()
 				this.setZoom(1)
 			}
+		},
+
+		/**
+		 * Shortcuts that work wherever the focus is, as long as this file is shown.
+		 *
+		 * @param {KeyboardEvent} event the event
+		 */
+		onWindowKeydown(event) {
+			if (!this.active || this.pages.length === 0 || event.altKey) {
+				return
+			}
+			const key = event.key.toLowerCase()
+			const command = event.ctrlKey || event.metaKey
+			if (command && key === 'f' && !event.shiftKey) {
+				this.openSearch()
+			} else if (this.searchOpen && (key === 'f3' || (command && key === 'g'))) {
+				this.nextMatch(event.shiftKey ? -1 : 1)
+			} else if (command && key === 'p' && !event.shiftKey) {
+				this.print()
+			} else {
+				return
+			}
+			event.preventDefault()
+			event.stopPropagation()
+		},
+
+		// Text ---------------------------------------------------------------
+
+		onMouseDown(event) {
+			if (event.button === 0) {
+				this.$refs.pages.classList.add('hwp-viewer__pages--selecting')
+			}
+		},
+
+		onMouseUp() {
+			this.$refs.pages?.classList.remove('hwp-viewer__pages--selecting')
+		},
+
+		onCopy(event) {
+			const selection = document.getSelection()
+			if (event.target.tagName === 'INPUT' || !selection || selection.isCollapsed || !this.text) {
+				return
+			}
+			event.preventDefault()
+			if (this.restricted) {
+				return
+			}
+			// "Select all" also means the pages that are not drawn right now.
+			const range = selection.getRangeAt(0)
+			const everything = range.startContainer === this.$refs.pages && range.endContainer === this.$refs.pages
+			event.clipboardData.setData('text/plain', everything ? this.text.allText() : selectedText(this.$refs.pages, selection))
+		},
+
+		selectAll() {
+			if (!this.restricted) {
+				document.getSelection()?.selectAllChildren(this.$refs.pages)
+			}
+		},
+
+		// Search -------------------------------------------------------------
+
+		toggleSearch() {
+			if (this.searchOpen) {
+				this.closeSearch()
+			} else {
+				this.openSearch()
+			}
+		},
+
+		openSearch() {
+			const selected = this.restricted ? '' : selectedText(this.$refs.pages, document.getSelection())
+			this.searchOpen = true
+			if (selected !== '' && selected.length < 100 && !/[\n\t]/.test(selected)) {
+				this.query = selected
+			}
+			this.$nextTick(() => {
+				this.$refs.search?.focus()
+				this.$refs.search?.select()
+			})
+			if (this.query !== '') {
+				this.startSearch()
+			}
+		},
+
+		closeSearch() {
+			this.searchOpen = false
+			this.clearSearch()
+			this.$refs.scroller.focus({ preventScroll: true })
+		},
+
+		clearSearch() {
+			clearTimeout(this.searchTimer)
+			this.searchAbort?.abort()
+			this.searchAbort = null
+			this.searching = false
+			this.matches = []
+			this.matchCount = 0
+			this.matchPosition = 0
+			this.updateHighlights()
+		},
+
+		onQueryInput() {
+			clearTimeout(this.searchTimer)
+			this.searchTimer = setTimeout(this.startSearch, SEARCH_DELAY_MS)
+		},
+
+		async startSearch() {
+			this.clearSearch()
+			if (this.query.trim() === '' || !this.text) {
+				return
+			}
+			const abort = new AbortController()
+			this.searchAbort = abort
+			this.searching = true
+			// Start with the page the user is looking at.
+			const startPage = this.currentPage - 1
+			await this.text.search(this.query, {
+				signal: abort.signal,
+				onMatches: (matches) => {
+					this.matches.push(...matches)
+					this.matchCount = this.matches.length
+					if (this.matchPosition === 0) {
+						const index = this.matches.findIndex((match) => match.page >= startPage)
+						if (index !== -1) {
+							this.goToMatch(index)
+						}
+					}
+					new Set(matches.map((match) => match.page)).forEach((page) => this.updateHighlights(page))
+				},
+			})
+			if (abort.signal.aborted) {
+				return
+			}
+			this.searching = false
+			if (this.matchPosition === 0 && this.matches.length > 0) {
+				this.goToMatch(0)
+			}
+		},
+
+		/**
+		 * @param {1|-1} direction forwards or backwards
+		 */
+		nextMatch(direction) {
+			if (this.matches.length > 0) {
+				this.goToMatch((this.matchPosition - 1 + direction + this.matches.length) % this.matches.length)
+			}
+		},
+
+		goToMatch(index) {
+			const previous = this.matches[this.matchPosition - 1]
+			const match = this.matches[index]
+			this.matchPosition = index + 1
+			if (previous && previous.page !== match.page) {
+				this.updateHighlights(previous.page)
+			}
+			this.updateHighlights(match.page)
+
+			const scroller = this.$refs.scroller
+			const element = this.pageElement(match.page)
+			const [rect] = textRects(match.paragraph, match.start, match.end)
+			if (!element || !rect) {
+				return
+			}
+			const top = element.offsetTop + rect.y * this.zoom
+			const left = element.offsetLeft + rect.x * this.zoom
+			// Leave it alone when it is already in view, below the search bar.
+			const margin = 120
+			if (top < scroller.scrollTop + margin || top + rect.height * this.zoom > scroller.scrollTop + scroller.clientHeight - margin / 2) {
+				scroller.scrollTop = top - scroller.clientHeight / 3
+			}
+			if (left < scroller.scrollLeft || left + rect.width * this.zoom > scroller.scrollLeft + scroller.clientWidth) {
+				scroller.scrollLeft = left - scroller.clientWidth / 3
+			}
+		},
+
+		/**
+		 * Mark the matches on one page, or on all pages that are drawn.
+		 *
+		 * @param {number} [index] page index
+		 */
+		updateHighlights(index) {
+			if (index === undefined) {
+				[...this.renderedScale.keys()].forEach((page) => this.updateHighlights(page))
+				return
+			}
+			const element = this.pageElement(index)
+			element?.querySelector('.hwp-viewer__highlights')?.remove()
+			if (!element?.querySelector('.hwp-viewer__canvas')) {
+				return
+			}
+			const matches = this.matches.filter((match) => match.page === index)
+			if (matches.length > 0) {
+				element.append(createHighlightLayer(this.pages[index], matches, this.matches[this.matchPosition - 1] ?? null))
+			}
+		},
+
+		// Print --------------------------------------------------------------
+
+		async print() {
+			if (this.printing || this.restricted || !this.doc) {
+				return
+			}
+			this.removePrintFrame?.()
+			this.removePrintFrame = null
+			this.printing = true
+			this.printedPages = 0
+			const abort = new AbortController()
+			this.printAbort = abort
+			try {
+				this.removePrintFrame = await printPages({
+					pages: this.pages,
+					renderPage: (index, canvas, scale) => {
+						const page = this.pages[index]
+						this.doc.renderPageToCanvas(index, canvas, Math.min(scale, this.scaleLimit(page)))
+					},
+					title: this.basename,
+					signal: abort.signal,
+					onProgress: (count) => {
+						this.printedPages = count
+					},
+				})
+			} catch (error) {
+				console.error('[hwpviewerapp] Could not print', error)
+				this.showPrintError()
+			} finally {
+				this.printing = false
+				this.printAbort = null
+				if (!this.isDestroyed) {
+					this.$refs.scroller.focus({ preventScroll: true })
+				}
+			}
+		},
+
+		cancelPrint() {
+			this.printAbort?.abort()
+		},
+
+		showPrintError() {
+			window.OCP?.Toast?.error?.(t('hwpviewerapp', 'The document could not be printed.'))
 		},
 
 		// Zoom ---------------------------------------------------------------
@@ -712,6 +1130,86 @@ export default {
 	height: 100%;
 }
 
+/* Layers are laid out at 100 % and scaled to the zoom of the page. */
+.hwp-viewer__page :deep(.hwp-viewer__layer) {
+	position: absolute;
+	top: 0;
+	/* stylelint-disable-next-line csstools/use-logical */
+	left: 0;
+	overflow: hidden;
+	transform: scale(var(--hwp-viewer-zoom, 1));
+	transform-origin: 0 0;
+	/* The document decides where text goes, not the language of the user */
+	direction: ltr;
+}
+
+.hwp-viewer__page :deep(.hwp-viewer__text) {
+	text-align: start;
+	line-height: 1;
+	forced-color-adjust: none;
+}
+
+.hwp-viewer__page :deep(.hwp-viewer__paragraph) {
+	margin: 0;
+	padding: 0;
+}
+
+.hwp-viewer__page :deep(.hwp-viewer__paragraph span) {
+	position: absolute;
+	z-index: 1;
+	color: transparent;
+	font-family: sans-serif;
+	font-weight: 400;
+	letter-spacing: normal;
+	white-space: pre;
+	cursor: text;
+	transform-origin: 0 0;
+}
+
+.hwp-viewer__page :deep(.hwp-viewer__paragraph ::selection) {
+	color: transparent;
+	background-color: rgba(0, 110, 255, .3);
+}
+
+.hwp-viewer__page :deep(.hwp-viewer__accessible) {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	user-select: none;
+}
+
+.hwp-viewer__page :deep(.hwp-viewer__text-end) {
+	position: absolute;
+	inset: 100% 0 0;
+	cursor: default;
+	user-select: none;
+}
+
+.hwp-viewer__pages--selecting :deep(.hwp-viewer__text-end) {
+	top: 0;
+}
+
+.hwp-viewer--restricted :deep(.hwp-viewer__text) {
+	user-select: none;
+}
+
+.hwp-viewer__page :deep(.hwp-viewer__highlights) {
+	pointer-events: none;
+	mix-blend-mode: multiply;
+}
+
+.hwp-viewer__page :deep(.hwp-viewer__match) {
+	position: absolute;
+	border-radius: 2px;
+	background-color: #ffe45c;
+}
+
+.hwp-viewer__page :deep(.hwp-viewer__match--current) {
+	background-color: #ff9a3c;
+}
+
 .hwp-viewer__page :deep(.hwp-viewer__page-error) {
 	padding: 16px;
 	color: #b00;
@@ -734,6 +1232,43 @@ export default {
 	background-color: var(--color-main-background);
 	box-shadow: 0 0 8px var(--color-box-shadow, rgba(0, 0, 0, .3));
 	white-space: nowrap;
+}
+
+.hwp-viewer__search {
+	position: absolute;
+	z-index: 1;
+	top: calc(var(--default-clickable-area, 44px) + 26px);
+	inset-inline: 0;
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	width: fit-content;
+	max-width: calc(100% - 16px);
+	margin-inline: auto;
+	padding: 2px 6px 2px 10px;
+	box-sizing: border-box;
+	color: var(--color-main-text);
+	border-radius: var(--border-radius-pill, 22px);
+	background-color: var(--color-main-background);
+	box-shadow: 0 0 8px var(--color-box-shadow, rgba(0, 0, 0, .3));
+}
+
+.hwp-viewer__search-input {
+	width: 220px;
+	min-width: 60px;
+	flex: 0 1 auto;
+	height: 32px;
+	min-height: 0;
+	margin: 0;
+}
+
+.hwp-viewer__search-count {
+	min-width: 7ch;
+	padding: 0 6px;
+	text-align: center;
+	color: var(--color-text-maxcontrast);
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
 }
 
 .hwp-viewer__button {
@@ -843,8 +1378,20 @@ export default {
 }
 
 @media (max-width: 512px) {
+	/* Documents always start fitted to the width of small screens */
+	.hwp-viewer__button--fit,
 	.hwp-viewer__separator,
 	.hwp-viewer__zoom-label {
+		display: none;
+	}
+
+	.hwp-viewer__button {
+		width: min(var(--default-clickable-area, 44px), 40px);
+	}
+}
+
+@media print {
+	.hwp-viewer--restricted {
 		display: none;
 	}
 }
