@@ -1,7 +1,7 @@
 {
   "name": "hwpviewerapp",
   "description": "View Hangul (HWP/HWPX) documents directly in Nextcloud",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "author": "bk <jeon@bokwang.dev>",
   "contributors": [],
   "bugs": {
@@ -18,12 +18,13 @@
     "dev": "webpack --node-env development --progress",
     "watch": "webpack --node-env development --progress --watch",
     "build:demo": "webpack --config webpack.demo.config.js --node-env production && node scripts/third-party-notices.mjs --js-dir demo-dist --output demo-dist/third-party-notices.txt && rm -f demo-dist/*.map",
-    "lint": "eslint --ext .js,.mjs,.vue src demo scripts tests/e2e",
-    "lint:fix": "eslint --ext .js,.mjs,.vue src demo scripts tests/e2e --fix",
+    "lint": "eslint --ext .js,.mjs,.vue src demo scripts tests/e2e tests/js",
+    "lint:fix": "eslint --ext .js,.mjs,.vue src demo scripts tests/e2e tests/js --fix",
     "stylelint": "stylelint 'src/**/*.vue' 'src/**/*.scss' 'src/**/*.css' 'demo/**/*.vue' 'demo/**/*.css'",
     "stylelint:fix": "stylelint 'src/**/*.vue' 'src/**/*.scss' 'src/**/*.css' 'demo/**/*.vue' 'demo/**/*.css' --fix",
-    "notices": "node scripts/third-party-notices.mjs",
-    "notices:check": "node scripts/third-party-notices.mjs --check",
+    "notices": "node scripts/rhwp-notices.mjs && node scripts/third-party-notices.mjs",
+    "notices:check": "node scripts/rhwp-notices.mjs --check && node scripts/third-party-notices.mjs --check",
+    "test:unit": "node --test \"tests/js/*.test.mjs\"",
     "test:e2e": "node tests/e2e/nextcloud.mjs",
     "test:e2e:demo": "node tests/e2e/demo.mjs"
   },
@@ -32,7 +33,7 @@
     "@nextcloud/axios": "^2.6.0",
     "@nextcloud/l10n": "^3.4.1",
     "@nextcloud/router": "^3.2.0",
-    "@rhwp/core": "0.8.7"
+    "@rhwp/core": "0.9.3"
   },
   "browserslist": [
     "extends @nextcloud/browserslist-config"
@@ -47,7 +48,7 @@
     "@nextcloud/eslint-config": "^8.4.2",
     "@nextcloud/stylelint-config": "^3.2.2",
     "@nextcloud/webpack-vue-config": "^7.1.0",
-    "playwright": "1.63.0",
+    "playwright": "1.65.2",
     "vue": "^2.7.16",
     "vue-loader": "^15.11.1",
     "vue-template-compiler": "^2.7.16"
