@@ -6,10 +6,13 @@ SPDX-License-Identifier: CC0-1.0
 # rhwp license files
 
 `js/hwpviewerapp-rhwp_bg.wasm` and `js/hwpviewerapp-vendors-node_modules_rhwp_core_rhwp_js.js`
-come unchanged from the [`@rhwp/core`](https://www.npmjs.com/package/@rhwp/core) npm package, version **0.8.7**.
+come unchanged from the [`@rhwp/core`](https://www.npmjs.com/package/@rhwp/core) npm package.
 
-- `LICENSE`: the rhwp license (MIT), copied from the npm package.
-- `THIRD_PARTY_LICENSES.md`: the Rust crates and other components used by rhwp, copied unchanged from
-  <https://github.com/edwardkim/rhwp/blob/v0.8.7/THIRD_PARTY_LICENSES.md>.
+- `LICENSE`: the rhwp license (MIT).
+- `THIRD_PARTY_LICENSES.md`: the Rust crates and other components used by rhwp. The other files and
+  folders here are the license texts it refers to, for example the GUST Font License of the
+  Latin Modern Math glyph outlines that rhwp draws equations with.
 
-When `@rhwp/core` is updated, replace both files with the ones of the new version.
+All of them are copied unchanged from the npm package by `npm run notices`, except for three PDF files
+with the licenses of decorative fonts that neither the npm package nor this app contains.
+CI checks that they belong to the installed version.

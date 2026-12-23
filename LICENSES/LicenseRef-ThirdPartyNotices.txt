@@ -1,0 +1,3 @@
+The files under this license reference are license texts and notices of
+third-party software. They are reproduced unchanged, because the licenses of
+that software require it. Each file names its own copyright holders and terms.

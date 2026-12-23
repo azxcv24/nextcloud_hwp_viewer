@@ -15,22 +15,23 @@ Its builds also contain the third-party software listed here, with their license
 
 | Component | Version | License | Shipped in |
 |-----------|---------|---------|------------|
-| [@mdi/js](https://github.com/Templarian/MaterialDesign-JS#readme) | 7.4.47 | Apache-2.0 | `js/hwpviewerapp-main.js` |
-| [@nextcloud/auth](https://github.com/nextcloud-libraries/nextcloud-auth#readme) | 2.6.0 | GPL-3.0-or-later | `js/hwpviewerapp-main.js` |
-| [@nextcloud/axios](https://github.com/nextcloud-libraries/nextcloud-axios#readme) | 2.6.0 | GPL-3.0-or-later | `js/hwpviewerapp-main.js` |
-| [@nextcloud/browser-storage](https://github.com/nextcloud-libraries/nextcloud-browser-storage#readme) | 0.5.0 | GPL-3.0-or-later | `js/hwpviewerapp-main.js` |
-| [@nextcloud/event-bus](https://github.com/nextcloud/nextcloud-event-bus#readme) | 3.3.3 | GPL-3.0-or-later | `js/hwpviewerapp-main.js` |
-| [@nextcloud/l10n](https://github.com/nextcloud-libraries/nextcloud-l10n#readme) | 3.4.1 | GPL-3.0-or-later | `js/hwpviewerapp-main.js` |
-| [@nextcloud/router](https://github.com/nextcloud-libraries/nextcloud-router#readme) | 3.2.0 | GPL-3.0-or-later | `js/hwpviewerapp-main.js` |
-| [@rhwp/core](https://edwardkim.github.io/rhwp/) | 0.8.7 | MIT | `js/hwpviewerapp-vendors-node_modules_rhwp_core_rhwp_js.js` |
-| [axios](https://axios-http.com) | 1.20.0 | MIT | `js/hwpviewerapp-main.js` |
-| [css-loader](https://github.com/webpack/css-loader) | 7.1.5 | MIT | `js/hwpviewerapp-main.js` |
-| [dompurify](https://github.com/cure53/DOMPurify) | 3.4.17 | (MPL-2.0 OR Apache-2.0) | `js/hwpviewerapp-main.js` |
-| [escape-html](https://github.com/component/escape-html) | 1.0.3 | MIT | `js/hwpviewerapp-main.js` |
-| [process](https://github.com/shtylman/node-process) | 0.11.10 | MIT | `js/hwpviewerapp-main.js` |
-| [semver](https://github.com/npm/node-semver) | 7.8.5 | ISC | `js/hwpviewerapp-main.js` |
-| [style-loader](https://github.com/webpack-contrib/style-loader) | 4.0.0 | MIT | `js/hwpviewerapp-main.js` |
-| [vue-loader](https://github.com/vuejs/vue-loader) | 15.11.1 | MIT | `js/hwpviewerapp-main.js` |
+| [@mdi/js](https://github.com/Templarian/MaterialDesign-JS#readme) | 7.4.47 | Apache-2.0 | `js/hwpviewerapp-main.js`, `js/hwpviewerapp-vendors-node_modules_mdi_js_mdi_js-node_modules_css-loader_dist_runtime_api_js-node_modules_c-465082.js` |
+| [@nextcloud/auth](https://github.com/nextcloud-libraries/nextcloud-auth#readme) | 2.6.0 | GPL-3.0-or-later | `js/hwpviewerapp-main.js`, `js/hwpviewerapp-vendors-node_modules_mdi_js_mdi_js-node_modules_css-loader_dist_runtime_api_js-node_modules_c-465082.js` |
+| [@nextcloud/axios](https://github.com/nextcloud-libraries/nextcloud-axios#readme) | 2.6.0 | GPL-3.0-or-later | `js/hwpviewerapp-main.js`, `js/hwpviewerapp-vendors-node_modules_mdi_js_mdi_js-node_modules_css-loader_dist_runtime_api_js-node_modules_c-465082.js` |
+| [@nextcloud/browser-storage](https://github.com/nextcloud-libraries/nextcloud-browser-storage#readme) | 0.5.0 | GPL-3.0-or-later | `js/hwpviewerapp-main.js`, `js/hwpviewerapp-vendors-node_modules_mdi_js_mdi_js-node_modules_css-loader_dist_runtime_api_js-node_modules_c-465082.js` |
+| [@nextcloud/event-bus](https://github.com/nextcloud/nextcloud-event-bus#readme) | 3.3.3 | GPL-3.0-or-later | `js/hwpviewerapp-main.js`, `js/hwpviewerapp-vendors-node_modules_mdi_js_mdi_js-node_modules_css-loader_dist_runtime_api_js-node_modules_c-465082.js` |
+| [@nextcloud/l10n](https://github.com/nextcloud-libraries/nextcloud-l10n#readme) | 3.4.1 | GPL-3.0-or-later | `js/hwpviewerapp-init.js`, `js/hwpviewerapp-main.js` |
+| [@nextcloud/router](https://github.com/nextcloud-libraries/nextcloud-router#readme) | 3.2.0 | GPL-3.0-or-later | `js/hwpviewerapp-init.js`, `js/hwpviewerapp-main.js` |
+| [@rhwp/core](https://edwardkim.github.io/rhwp/) | 0.9.3 | MIT | `js/hwpviewerapp-vendors-node_modules_rhwp_core_rhwp_js.js` |
+| [axios](https://axios-http.com) | 1.20.0 | MIT | `js/hwpviewerapp-main.js`, `js/hwpviewerapp-vendors-node_modules_mdi_js_mdi_js-node_modules_css-loader_dist_runtime_api_js-node_modules_c-465082.js` |
+| [css-loader](https://github.com/webpack/css-loader) | 7.1.5 | MIT | `js/hwpviewerapp-main.js`, `js/hwpviewerapp-vendors-node_modules_mdi_js_mdi_js-node_modules_css-loader_dist_runtime_api_js-node_modules_c-465082.js` |
+| [dompurify](https://github.com/cure53/DOMPurify) | 3.4.17 | (MPL-2.0 OR Apache-2.0) | `js/hwpviewerapp-init.js`, `js/hwpviewerapp-main.js` |
+| [escape-html](https://github.com/component/escape-html) | 1.0.3 | MIT | `js/hwpviewerapp-init.js`, `js/hwpviewerapp-main.js` |
+| [process](https://github.com/shtylman/node-process) | 0.11.10 | MIT | `js/hwpviewerapp-main.js`, `js/hwpviewerapp-vendors-node_modules_mdi_js_mdi_js-node_modules_css-loader_dist_runtime_api_js-node_modules_c-465082.js` |
+| [semver](https://github.com/npm/node-semver) | 7.8.5 | ISC | `js/hwpviewerapp-main.js`, `js/hwpviewerapp-vendors-node_modules_mdi_js_mdi_js-node_modules_css-loader_dist_runtime_api_js-node_modules_c-465082.js` |
+| [style-loader](https://github.com/webpack-contrib/style-loader) | 4.0.0 | MIT | `js/hwpviewerapp-main.js`, `js/hwpviewerapp-vendors-node_modules_mdi_js_mdi_js-node_modules_css-loader_dist_runtime_api_js-node_modules_c-465082.js` |
+| [vue](https://github.com/vuejs/vue#readme) | 2.7.16 | MIT | `js/hwpviewerapp-vendors-node_modules_mdi_js_mdi_js-node_modules_css-loader_dist_runtime_api_js-node_modules_c-465082.js` |
+| [vue-loader](https://github.com/vuejs/vue-loader) | 15.11.1 | MIT | `js/hwpviewerapp-main.js`, `js/hwpviewerapp-vendors-node_modules_mdi_js_mdi_js-node_modules_css-loader_dist_runtime_api_js-node_modules_c-465082.js` |
 | Rust crates compiled into rhwp | see below | MIT, Apache-2.0, BSD and other permissive licenses | `js/hwpviewerapp-rhwp_bg.wasm` |
 
 All of these licenses allow redistribution as part of an AGPL-3.0-or-later program:
@@ -46,14 +47,16 @@ and the GPL-3.0-or-later Nextcloud libraries may be combined with AGPL-3.0 code
 The crates compiled into it and their licenses, including the BSD notices that
 must accompany binary distributions, are listed by the rhwp project in
 [third_party/rhwp/THIRD_PARTY_LICENSES.md](https://github.com/azxcv24/nextcloud_hwp_viewer/blob/main/third_party/rhwp/THIRD_PARTY_LICENSES.md)
-(copied unchanged from the rhwp repository at the matching version).
+(copied unchanged from the npm package, together with the license texts).
+It also contains glyph outlines of the Latin Modern Math font for equations
+(GUST Font License, see `third_party/rhwp/assets/fonts/`).
 
 ## Not distributed
 
 - Nextcloud server and the Viewer app (AGPL-3.0-or-later) are the platform this app runs on.
 - Build, test and lint tools (webpack, Babel, Vue 2 compiler, ESLint, Stylelint, PHPUnit, Psalm,
   PHP-CS-Fixer, nextcloud/ocp) are only used during development.
-- No fonts are shipped. Documents are drawn with the fonts installed on the viewing computer.
+- No font files are shipped. Documents are drawn with the fonts installed on the viewing computer.
 
 ## License texts
 
@@ -1454,7 +1457,7 @@ License: GPL-3.0-or-later
 
 The package does not include a license file. The GPL-3.0-or-later text is printed above, under @nextcloud/auth.
 
-### @rhwp/core 0.8.7
+### @rhwp/core 0.9.3
 
 License: MIT
 
@@ -1811,6 +1814,34 @@ ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
 WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR
 IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+```
+
+### vue 2.7.16
+
+License: MIT
+
+```text
+The MIT License (MIT)
+
+Copyright (c) 2013-present, Yuxi (Evan) You
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
 ```
 
 ### vue-loader 15.11.1
