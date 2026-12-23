@@ -1,6 +1,14 @@
 // SPDX-FileCopyrightText: bk <jeon@bokwang.dev>
 // SPDX-License-Identifier: AGPL-3.0-or-later
+const path = require('node:path')
 const webpackConfig = require('@nextcloud/webpack-vue-config')
+
+webpackConfig.entry = {
+	// Nextcloud 31 to 35
+	main: path.resolve(__dirname, 'src', 'main.js'),
+	// Nextcloud 36 and newer
+	init: path.resolve(__dirname, 'src', 'init.js'),
+}
 
 // Ship the rhwp WebAssembly binary as a separate file next to the scripts.
 // It is only downloaded when an HWP file is actually opened.
@@ -12,7 +20,7 @@ webpackConfig.module.rules.push({
 	},
 })
 
-// The rhwp renderer (~12 MB of WebAssembly) is expected to be large.
+// The rhwp renderer (~30 MB of WebAssembly, 11 MB compressed) is expected to be large.
 webpackConfig.performance = {
 	hints: false,
 }

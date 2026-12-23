@@ -65,11 +65,9 @@
 				</button>
 			</div>
 			<div class="demo__viewer-body">
-				<DemoViewer :key="file.key"
+				<StandaloneViewer :key="file.key"
 					:src="file.url"
 					:basename="file.name"
-					:filename="'/' + file.name"
-					:mime="file.mime"
 					:active="true" />
 			</div>
 		</section>
@@ -97,29 +95,12 @@
 <script>
 import { mdiLockOutline, mdiTrayArrowUp } from '@mdi/js'
 
-import HwpViewer from '../src/views/HwpViewer.vue'
+import StandaloneViewer from '../src/views/StandaloneViewer.js'
 import { messages } from './i18n.js'
 import sampleUrl from './sample/sample.hwp'
 
 const REPO_URL = 'https://github.com/azxcv24/nextcloud_hwp_viewer'
-const EXTENSIONS = {
-	hwp: 'application/x-hwp',
-	hwpx: 'application/hwp+zip',
-	hml: 'application/vnd.hancom.hwpml',
-}
-
-// In Nextcloud the Viewer app passes these props to its handlers.
-const DemoViewer = {
-	name: 'DemoViewer',
-	extends: HwpViewer,
-	props: {
-		active: { type: Boolean, default: false },
-		basename: { type: String, required: true },
-		filename: { type: String, required: true },
-		src: { type: String, required: true },
-		mime: { type: String, required: true },
-	},
-}
+const EXTENSIONS = ['hwp', 'hwpx', 'hml']
 
 let fileCounter = 0
 
@@ -127,7 +108,7 @@ export default {
 	name: 'DemoApp',
 
 	components: {
-		DemoViewer,
+		StandaloneViewer,
 	},
 
 	props: {
@@ -181,7 +162,7 @@ export default {
 		 */
 		openFile(file) {
 			const extension = file.name.split('.').pop().toLowerCase()
-			if (!EXTENSIONS[extension]) {
+			if (!EXTENSIONS.includes(extension)) {
 				this.error = this.m.notHwp
 				return
 			}
@@ -189,7 +170,6 @@ export default {
 			this.show({
 				name: file.name,
 				url: URL.createObjectURL(file),
-				mime: EXTENSIONS[extension],
 				objectUrl: true,
 			})
 		},
@@ -199,7 +179,6 @@ export default {
 			this.show({
 				name: this.language === 'ko' ? 'HWP Viewer 데모 문서.hwp' : 'HWP Viewer sample.hwp',
 				url: sampleUrl,
-				mime: EXTENSIONS.hwp,
 				objectUrl: false,
 			})
 		},
