@@ -5,7 +5,10 @@
 
 <template>
 	<div class="hwp-viewer" :class="{ 'hwp-viewer--restricted': restricted }">
+		<!-- The keys keep Vue from reusing one element for another: listeners
+		     are attached to the scroller when it is mounted. -->
 		<div v-if="pages.length > 0"
+			key="toolbar"
 			class="hwp-viewer__toolbar"
 			role="toolbar"
 			:aria-label="t('hwpviewerapp', 'Document controls')">
@@ -81,6 +84,7 @@
 		</div>
 
 		<form v-if="searchOpen"
+			key="search"
 			class="hwp-viewer__search"
 			role="search"
 			@submit.prevent="nextMatch(1)"
@@ -120,7 +124,8 @@
 			</button>
 		</form>
 
-		<div ref="scroller"
+		<div key="scroller"
+			ref="scroller"
 			class="hwp-viewer__scroller"
 			tabindex="0"
 			@scroll.passive="onScroll"
@@ -200,10 +205,11 @@ import { translate as t } from '@nextcloud/l10n'
 
 import { createAccessibleText } from '../services/accessibleText.js'
 import { isPasswordRequired, isWrongPassword } from '../services/errors.js'
+import { DocumentLinks } from '../services/links.js'
 import { DocumentText, textRects } from '../services/pageText.js'
 import { isDownloadHidden } from '../services/permissions.js'
 import { printPages } from '../services/print.js'
-import { createHighlightLayer, createTextLayer, selectedText } from '../services/textLayer.js'
+import { createHighlightLayer, createLinkLayer, createTextLayer, selectedText } from '../services/textLayer.js'
 
 const ZOOM_STEPS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4]
 // Space between pages, in CSS pixels. Keep in sync with the stylesheet.
@@ -320,7 +326,10 @@ export default {
 		this.resizeTimer = null
 		this.wheelDelta = 0
 		this.text = null
+		this.links = null
 		this.matches = []
+		this.zoomAnchor = null
+		this.pinch = null
 		this.searchTimer = null
 		this.searchAbort = null
 		this.printAbort = null
@@ -333,6 +342,10 @@ export default {
 
 	mounted() {
 		this.$refs.scroller.addEventListener('wheel', this.onWheel, { passive: false })
+		this.$refs.scroller.addEventListener('touchstart', this.onTouchStart, { passive: true })
+		this.$refs.scroller.addEventListener('touchmove', this.onTouchMove, { passive: false })
+		this.$refs.scroller.addEventListener('touchend', this.onTouchEnd)
+		this.$refs.scroller.addEventListener('touchcancel', this.onTouchEnd)
 		window.addEventListener('resize', this.onResize)
 		// Before the shortcuts of Nextcloud and the browser
 		window.addEventListener('keydown', this.onWindowKeydown, { capture: true })
@@ -345,6 +358,10 @@ export default {
 	beforeDestroy() {
 		this.isDestroyed = true
 		this.$refs.scroller?.removeEventListener('wheel', this.onWheel)
+		this.$refs.scroller?.removeEventListener('touchstart', this.onTouchStart)
+		this.$refs.scroller?.removeEventListener('touchmove', this.onTouchMove)
+		this.$refs.scroller?.removeEventListener('touchend', this.onTouchEnd)
+		this.$refs.scroller?.removeEventListener('touchcancel', this.onTouchEnd)
 		window.removeEventListener('resize', this.onResize)
 		window.removeEventListener('keydown', this.onWindowKeydown, { capture: true })
 		document.removeEventListener('mouseup', this.onMouseUp)
@@ -443,6 +460,7 @@ export default {
 				}
 				this.pages = pages
 				this.text = new DocumentText(doc, pages.length)
+				this.links = new DocumentLinks(doc)
 			} catch (error) {
 				this.showError(t('hwpviewerapp', 'This document could not be opened. It may be damaged or in an unsupported format.'), String(error?.message ?? error), error)
 				return
@@ -528,6 +546,7 @@ export default {
 			}
 			this.doc = null
 			this.text = null
+			this.links = null
 			this.bytes = null
 		},
 
@@ -665,6 +684,10 @@ export default {
 			if (!textLayer) {
 				element.append(createTextLayer(page, this.text.page(index)))
 			}
+			const links = this.links.onPage(this.text.page(index))
+			if (links.length > 0) {
+				element.append(createLinkLayer(page, links, this.goToBookmark))
+			}
 			this.updateHighlights(index)
 		},
 
@@ -696,23 +719,33 @@ export default {
 			})
 		},
 
+		/**
+		 * @param {number} position vertical position in the scrolled content
+		 * @return {HTMLElement} the page there, or the next one
+		 */
+		pageAt(position) {
+			let low = 0
+			let high = this.pages.length - 1
+			while (low < high) {
+				const middle = (low + high) >> 1
+				const element = this.pageElement(middle)
+				if (element.offsetTop + element.offsetHeight + PAGE_GAP / 2 >= position) {
+					high = middle
+				} else {
+					low = middle + 1
+				}
+			}
+			return this.pageElement(low)
+		},
+
 		updateCurrentPage() {
 			const scroller = this.$refs.scroller
-			if (!scroller) {
+			if (!scroller || this.pages.length === 0) {
 				return
 			}
 			// The page that covers the upper third of the view is "current".
-			const line = scroller.scrollTop + scroller.clientHeight / 3
-			const elements = scroller.querySelectorAll('.hwp-viewer__page')
-			let current = elements.length
-			for (let index = 0; index < elements.length; index++) {
-				const element = elements[index]
-				if (element.offsetTop + element.offsetHeight + PAGE_GAP / 2 >= line) {
-					current = index + 1
-					break
-				}
-			}
-			this.currentPage = Math.max(1, current)
+			const page = this.pageAt(scroller.scrollTop + scroller.clientHeight / 3)
+			this.currentPage = Number(page.dataset.page) + 1
 		},
 
 		goToPage(pageNumber) {
@@ -725,6 +758,23 @@ export default {
 			const firstPage = this.pageElement(0)
 			this.$refs.scroller.scrollTop = element.offsetTop - (firstPage?.offsetTop ?? 0)
 			this.currentPage = target
+		},
+
+		/**
+		 * @param {string} name name of a bookmark in the document
+		 */
+		goToBookmark(name) {
+			const target = this.links?.findBookmark(name)
+			const element = target ? this.pageElement(target.page) : null
+			if (!element) {
+				return
+			}
+			const paragraph = this.text.page(target.page).find(({ place }) => place === target.place)
+			const firstPage = this.pageElement(0)
+			// Leave some space above, the toolbar covers the top
+			const top = paragraph ? Math.max(0, paragraph.runs[0].y - 24) * this.zoom : 0
+			this.$refs.scroller.scrollTop = element.offsetTop + top - (firstPage?.offsetTop ?? 0)
+			this.$refs.scroller.focus({ preventScroll: true })
 		},
 
 		onPageInput(event) {
@@ -786,7 +836,8 @@ export default {
 		// Text ---------------------------------------------------------------
 
 		onMouseDown(event) {
-			if (event.button === 0) {
+			// A click on a link has to stay on the link
+			if (event.button === 0 && !event.target.closest('.hwp-viewer__links')) {
 				this.$refs.pages.classList.add('hwp-viewer__pages--selecting')
 			}
 		},
@@ -1039,12 +1090,22 @@ export default {
 			if (!scroller || this.pages.length === 0) {
 				return
 			}
-			// Keep the same part of the document in view.
-			const verticalRatio = scroller.scrollHeight > 0 ? scroller.scrollTop / scroller.scrollHeight : 0
-			const horizontalRatio = scroller.scrollWidth > 0 ? scroller.scrollLeft / scroller.scrollWidth : 0
+			// Keep the part of the document under the pointer in place. Without
+			// a pointer that is the middle, or the top when nothing is scrolled.
+			const view = scroller.getBoundingClientRect()
+			const anchor = this.zoomAnchor ?? {
+				x: view.left + scroller.clientWidth / 2,
+				y: view.top + (scroller.scrollTop < this.pageElement(0).offsetTop ? 0 : scroller.clientHeight / 2),
+			}
+			this.zoomAnchor = null
+			const page = this.pageAt(anchor.y - view.top + scroller.scrollTop)
+			const before = page.getBoundingClientRect()
+			const horizontal = (anchor.x - before.left) / before.width
+			const vertical = (anchor.y - before.top) / before.height
 			this.$nextTick(() => {
-				scroller.scrollTop = verticalRatio * scroller.scrollHeight
-				scroller.scrollLeft = horizontalRatio * scroller.scrollWidth
+				const after = page.getBoundingClientRect()
+				scroller.scrollLeft += after.left + horizontal * after.width - (anchor.toX ?? anchor.x)
+				scroller.scrollTop += after.top + vertical * after.height - (anchor.toY ?? anchor.y)
 				// Swiping to the next file would fight with panning a wide page.
 				this.$emit('update:canSwipe', scroller.scrollWidth <= scroller.clientWidth + 1)
 				this.scheduleRender()
@@ -1059,6 +1120,7 @@ export default {
 			event.preventDefault()
 			this.wheelDelta += event.deltaY
 			if (Math.abs(this.wheelDelta) >= 40) {
+				this.zoomAnchor = { x: event.clientX, y: event.clientY }
 				if (this.wheelDelta < 0) {
 					this.zoomIn()
 				} else {
@@ -1066,6 +1128,54 @@ export default {
 				}
 				this.wheelDelta = 0
 			}
+		},
+
+		/**
+		 * @param {TouchList} touches exactly two fingers
+		 * @return {{x: number, y: number, distance: number}} middle and distance
+		 */
+		measureTouches([first, second]) {
+			return {
+				x: (first.clientX + second.clientX) / 2,
+				y: (first.clientY + second.clientY) / 2,
+				distance: Math.max(1, Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY)),
+			}
+		},
+
+		onTouchStart(event) {
+			if (event.touches.length !== 2 || this.pages.length === 0) {
+				return
+			}
+			const start = this.measureTouches(event.touches)
+			const content = this.$refs.pages.getBoundingClientRect()
+			this.pinch = { start, end: start, zoom: this.zoom }
+			// Only stretch what is on the screen while the fingers move, the
+			// pages are drawn again at the end.
+			this.$refs.pages.style.transformOrigin = `${start.x - content.left}px ${start.y - content.top}px`
+		},
+
+		onTouchMove(event) {
+			if (!this.pinch || event.touches.length !== 2) {
+				return
+			}
+			event.preventDefault()
+			const { start } = this.pinch
+			const end = this.measureTouches(event.touches)
+			this.pinch.end = end
+			this.pinch.zoom = Math.min(Math.max(this.zoom * end.distance / start.distance, this.minZoom), this.maxZoom)
+			this.$refs.pages.style.transform = `translate(${end.x - start.x}px, ${end.y - start.y}px) scale(${this.pinch.zoom / this.zoom})`
+		},
+
+		onTouchEnd() {
+			if (!this.pinch) {
+				return
+			}
+			const { start, end, zoom } = this.pinch
+			this.pinch = null
+			this.$refs.pages.style.transform = ''
+			this.$refs.pages.style.transformOrigin = ''
+			this.zoomAnchor = { x: start.x, y: start.y, toX: end.x, toY: end.y }
+			this.setZoom(zoom)
 		},
 
 		onResize() {
@@ -1102,6 +1212,8 @@ export default {
 	overflow: auto;
 	outline: none;
 	overscroll-behavior: contain;
+	/* Two fingers zoom the document, not the whole page */
+	touch-action: pan-x pan-y;
 }
 
 .hwp-viewer__pages {
@@ -1193,6 +1305,36 @@ export default {
 
 .hwp-viewer--restricted :deep(.hwp-viewer__text) {
 	user-select: none;
+}
+
+.hwp-viewer__page :deep(.hwp-viewer__links) {
+	z-index: 2;
+	pointer-events: none;
+}
+
+.hwp-viewer__page :deep(.hwp-viewer__links a) {
+	position: absolute;
+	outline: none;
+}
+
+.hwp-viewer__page :deep(.hwp-viewer__links span) {
+	position: absolute;
+	border-radius: 2px;
+	pointer-events: auto;
+}
+
+.hwp-viewer__page :deep(.hwp-viewer__links a:hover span) {
+	background-color: rgba(0, 110, 255, .12);
+}
+
+.hwp-viewer__page :deep(.hwp-viewer__links a:focus-visible span) {
+	outline: 2px solid #006aa3;
+	outline-offset: 1px;
+}
+
+/* Links must not get in the way of selecting the text around them */
+.hwp-viewer__pages--selecting :deep(.hwp-viewer__links span) {
+	pointer-events: none;
 }
 
 .hwp-viewer__page :deep(.hwp-viewer__highlights) {

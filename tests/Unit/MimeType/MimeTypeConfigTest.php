@@ -14,6 +14,8 @@ class MimeTypeConfigTest extends TestCase {
 		$this->assertSame([
 			'hwp' => ['application/x-hwp'],
 			'hwpx' => ['application/hwp+zip'],
+			'hwt' => ['application/x-hwp'],
+			'hml' => ['application/vnd.hancom.hwpml'],
 		], MimeTypeConfig::addMappings([]));
 	}
 
@@ -29,6 +31,8 @@ class MimeTypeConfigTest extends TestCase {
 			'hwp' => ['application/haansofthwp'],
 			'drawio' => ['application/x-drawio'],
 			'hwpx' => ['application/hwp+zip'],
+			'hwt' => ['application/x-hwp'],
+			'hml' => ['application/vnd.hancom.hwpml'],
 		], MimeTypeConfig::addMappings($existing));
 	}
 
@@ -59,6 +63,8 @@ class MimeTypeConfigTest extends TestCase {
 		$this->assertSame([
 			'hwp' => 'application/haansofthwp',
 			'hwpx' => 'application/hwp+zip',
+			'hwt' => 'application/x-hwp',
+			'hml' => 'application/vnd.hancom.hwpml',
 		], MimeTypeConfig::effectiveMimeTypes([
 			'hwp' => ['application/haansofthwp'],
 		]));
@@ -68,6 +74,8 @@ class MimeTypeConfigTest extends TestCase {
 		$this->assertSame([
 			'hwp' => 'application/x-hwp',
 			'hwpx' => 'application/hwp+zip',
+			'hwt' => 'application/x-hwp',
+			'hml' => 'application/vnd.hancom.hwpml',
 		], MimeTypeConfig::effectiveMimeTypes([
 			'hwp' => 'application/not-an-array',
 			'hwpx' => [''],
@@ -88,6 +96,7 @@ class MimeTypeConfigTest extends TestCase {
 		$this->assertSame([
 			'application/x-hwp' => 'x-office/document',
 			'application/hwp+zip' => 'x-office/document',
+			'application/vnd.hancom.hwpml' => 'x-office/document',
 		], MimeTypeConfig::addAliases([], MimeTypeConfig::MAPPINGS));
 	}
 

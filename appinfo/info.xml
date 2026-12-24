@@ -8,9 +8,9 @@
     <id>hwpviewerapp</id>
     <name>HWP Viewer</name>
     <summary>View Hangul (HWP/HWPX) documents directly in Nextcloud</summary>
-    <description><![CDATA[Open Hancom Hangul word processor documents (`.hwp`, `.hwpx`) right inside the Nextcloud Files app.
+    <description><![CDATA[Open Hancom Hangul word processor documents (`.hwp`, `.hwpx`, `.hwt`, `.hml`) right inside the Nextcloud Files app.
 
-- Click a `.hwp` or `.hwpx` file to view it in the built-in viewer
+- Click a file to view it in the built-in viewer
 - Rendering happens entirely in your browser with [rhwp](https://github.com/edwardkim/rhwp) (Rust + WebAssembly). No document is sent to an external service.
 - Select and copy text, search in the document and print it
 - Thumbnails in the file list

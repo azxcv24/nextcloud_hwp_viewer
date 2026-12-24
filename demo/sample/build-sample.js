@@ -28,6 +28,13 @@ window.buildSample = () => {
 		J(doc.applyParaFormat(0, p, JSON.stringify(fmt)))
 		next(len)
 	}
+	// Turns part of the previous paragraph into a link. Done at the end,
+	// because the bookmarks have to exist.
+	const links = []
+	const link = (text, part, target) => {
+		const start = text.indexOf(part)
+		links.push({ target: { section: 0, para: p - 1, cellPath: [] }, start, end: start + part.length, ...target })
+	}
 	const blank = () => para('', BODY, { alignment: 'left' })
 	const equation = (script) => {
 		J(doc.applyParaFormat(0, p, JSON.stringify({ alignment: 'center' })))
@@ -89,17 +96,26 @@ window.buildSample = () => {
 	blank()
 	para('글자를 마우스로 끌어서 선택하고 복사할 수 있습니다. 표를 복사하면 스프레드시트에 칸 그대로 붙여넣을 수 있습니다. Ctrl+F로 문서에서 낱말을 찾고, 프린터 버튼으로 문서 전체를 인쇄해 보세요.')
 	blank()
+	const more = '문서 속 링크도 누를 수 있습니다. 사용한 오픈소스는 6번 항목에서 확인하세요.'
+	para(more)
+	link(more, '6번 항목', { bookmark: '오픈소스' })
+	blank()
 	para('5. 개인정보 보호', HEADING, { alignment: 'left' })
 	para('이 데모 페이지는 서버로 아무것도 보내지 않습니다. 가지고 있는 HWP 또는 HWPX 파일을 이 페이지에 끌어다 놓으면, 파일은 내 컴퓨터의 브라우저 안에서만 열립니다. Nextcloud에 설치하면 같은 뷰어가 파일 앱 안에서 동작합니다.')
 	pageBreak()
 
 	// Page 3
 	para('6. 오픈소스', HEADING, { alignment: 'left' })
+	J(doc.addBookmark(0, p - 1, 0, '오픈소스'))
 	para('HWP Viewer는 GNU AGPL v3.0 이상 라이선스로 공개된 오픈소스입니다. 문서를 해석하고 그리는 핵심 엔진은 MIT 라이선스로 공개된 rhwp 프로젝트입니다.')
 	blank()
-	para('소스 코드와 설치 방법: github.com/azxcv24/nextcloud_hwp_viewer', { bold: false, fontSize: 1100, textColor: '#1f4e79' }, { alignment: 'left' })
+	const source = '소스 코드와 설치 방법: github.com/azxcv24/nextcloud_hwp_viewer'
+	para(source, { bold: false, fontSize: 1100, textColor: '#1f4e79' }, { alignment: 'left' })
+	link(source, 'github.com/azxcv24/nextcloud_hwp_viewer', { uri: 'https://github.com/azxcv24/nextcloud_hwp_viewer' })
 	blank()
 	para('“한글”, “한컴”, “HWP”, “HWPX”는 주식회사 한글과컴퓨터의 등록 상표입니다. 이 프로젝트는 한글과컴퓨터와 관련이 없는 독립적인 오픈소스 프로젝트입니다.', { bold: false, fontSize: 900, textColor: '#777777' })
+
+	links.forEach((options) => doc.insertHyperlinkEx(JSON.stringify(options)))
 
 	const bytes = doc.exportHwp()
 	const reopened = new HwpDocument(bytes)

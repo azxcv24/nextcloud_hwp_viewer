@@ -39,11 +39,12 @@ SPDX-License-Identifier: CC0-1.0
 
 | | |
 |---|---|
-| 📄 **바로 보기** | 파일 목록에서 `.hwp` / `.hwpx` 클릭 → Nextcloud 기본 뷰어에서 열림 |
+| 📄 **바로 보기** | 파일 목록에서 `.hwp` / `.hwpx` (`.hwt`, `.hml` 포함) 클릭 → Nextcloud 기본 뷰어에서 열림 |
 | 🧩 **충실한 렌더링** | 표, 이미지, 수식, 다단, 머리말/꼬리말, 각주 (rhwp 지원 범위) |
-| 🔍 **보기 도구** | 이전/다음 쪽, 쪽 번호 입력, 확대/축소, 너비에 맞춤, `Ctrl` + 휠 확대 |
+| 🔍 **보기 도구** | 이전/다음 쪽, 쪽 번호 입력, 확대/축소, 너비에 맞춤, `Ctrl` + 휠 또는 두 손가락으로 확대 |
 | ✂️ **선택과 복사** | 글자를 마우스로 선택해서 복사, 표는 스프레드시트에 칸 그대로 붙여넣기, `Ctrl` + `A` 로 문서 전체 복사 |
 | 🔎 **문서에서 찾기** | `Ctrl` + `F` 로 본문·표·머리말의 글자와 수식 원문까지 검색, 결과 강조와 개수 표시 |
+| 🌐 **문서 속 링크** | 웹·메일 주소는 새 탭에서 열고, 책갈피 링크는 문서 안에서 이동 |
 | 🖨️ **인쇄** | 원본 용지 크기 그대로 모든 쪽 인쇄, 브라우저의 인쇄 창에서 PDF로 저장 |
 | 🖼️ **썸네일** | 한글이 문서에 저장해 둔 첫 쪽 그림을 파일 목록에 표시 (암호 문서는 표시하지 않음) |
 | ♿ **접근성** | 화면 낭독기에 문단·표·수식·그림 설명 전달, 쪽 이동·확대·검색·인쇄를 키보드로 사용 |
@@ -51,7 +52,7 @@ SPDX-License-Identifier: CC0-1.0
 | 🔗 **공유 링크** | 공개 공유 링크(파일·폴더)로 받은 사람도 바로 열람 |
 | ⚡ **가벼운 동작** | 화면에 보이는 쪽만 그리고, 렌더러는 처음 열 때 한 번만 내려받음 |
 | 🛡️ **보안** | WebAssembly 실행 권한(CSP)을 뷰어가 뜨는 페이지에만 최소로 추가 |
-| 🇰🇷 **한국어** | 한국어 번역 포함 |
+| 🇰🇷 **번역** | 한국어, 영어, 일본어, 중국어(간체), 독일어, 프랑스어, 스페인어 |
 
 ## 스크린샷
 
@@ -111,11 +112,11 @@ sudo -u www-data php /var/www/nextcloud/occ app:enable hwpviewerapp
 
 | Nextcloud | 상태 |
 |-----------|------|
-| 31 ~ 35 | ✅ 지원 — 31.0.14, 32.0.15, 33.0.11, 34.0.6, 35.0.3에서 E2E 테스트 통과 |
+| 31 ~ 35 | ✅ 지원 — 31.0.14, 32.0.15, 33.0.12, 34.0.7, 35.0.4에서 E2E 테스트 통과 |
 | 36 | 🧪 준비 완료 — 개발 버전(2026-12-23)에서 E2E 테스트 통과. 정식 출시되면 지원 버전에 추가 |
 
 [E2E 테스트](.github/workflows/e2e.yml)가 커밋마다 각 버전의 Nextcloud를 실제로 띄워 브라우저로 확인합니다.
-업로드, MIME 타입 등록, 썸네일, 문서 열기·쪽 이동·확대, 수식 표시, 글자 선택과 복사, 검색, 인쇄, 화면 낭독기용 내용, 암호 문서, 손상된 파일, 공개 공유 링크, CSP 범위를 검사합니다. 다음 버전의 Nextcloud도 [매주](.github/workflows/nextcloud-next.yml) 미리 확인합니다.
+업로드, MIME 타입 등록, 썸네일, 문서 열기·쪽 이동·확대, 수식 표시, 글자 선택과 복사, 검색, 링크, 인쇄, 화면 낭독기용 내용, 암호 문서, 손상된 파일, 공개 공유 링크, CSP 범위를 검사합니다. 다음 버전의 Nextcloud도 [매주](.github/workflows/nextcloud-next.yml) 미리 확인합니다.
 
 브라우저는 최신 Chrome, Edge, Firefox, Safari를 지원합니다. 같은 뷰어를 쓰는 온라인 데모를 Chromium, Firefox, WebKit(Safari의 엔진)에서 자동으로 테스트합니다.
 Nextcloud 기본 앱인 **Viewer** 가 켜져 있어야 합니다(기본값).
@@ -172,7 +173,7 @@ flowchart TB
     end
 ```
 
-- **MIME 타입 등록:** Nextcloud는 `.hwp` 확장자를 모르기 때문에, 설치할 때 `.hwp` → `application/x-hwp`, `.hwpx` → `application/hwp+zip` 을 등록하고 문서 아이콘을 지정합니다. 관리자가 이미 정해 둔 값은 건드리지 않고, 앱을 제거하면 이 앱이 추가한 항목만 되돌립니다. `core/` 파일은 수정하지 않아 코드 무결성 검사에 영향이 없습니다.
+- **MIME 타입 등록:** Nextcloud는 `.hwp` 확장자를 모르기 때문에, 설치할 때 `.hwp` → `application/x-hwp`, `.hwpx` → `application/hwp+zip` 등을 등록하고 문서 아이콘을 지정합니다. 관리자가 이미 정해 둔 값은 건드리지 않고, 앱을 제거하면 이 앱이 추가한 항목만 되돌립니다. `core/` 파일은 수정하지 않아 코드 무결성 검사에 영향이 없습니다.
 - **최소 권한 CSP:** WebAssembly를 실행하려면 페이지 보안 정책에 `'wasm-unsafe-eval'` 이 필요합니다. 이 권한은 뷰어 스크립트가 실제로 들어가는 페이지(파일, 공유 링크 등)에만 붙고, 관리자 설정 같은 다른 페이지에는 붙지 않습니다.
 - **지연 로딩:** 페이지에는 약 200 KB의 스크립트만 추가됩니다. 30 MB(압축 시 11.5 MB) 렌더러는 HWP 파일을 처음 열 때만 받고, 그 뒤로는 브라우저 캐시를 씁니다.
 - **썸네일:** 서버에서 문서를 그리지 않습니다. 한글이 저장할 때 넣어 둔 그림만 꺼내므로 추가 프로그램이 필요 없고 파일당 수 ms면 끝납니다.
@@ -202,7 +203,9 @@ MIME 타입이 등록되지 않은 경우입니다. `config` 폴더에 쓰기 �
 ```json
 {
     "hwp": ["application/x-hwp"],
-    "hwpx": ["application/hwp+zip"]
+    "hwpx": ["application/hwp+zip"],
+    "hwt": ["application/x-hwp"],
+    "hml": ["application/vnd.hancom.hwpml"]
 }
 ```
 
@@ -211,7 +214,8 @@ MIME 타입이 등록되지 않은 경우입니다. `config` 폴더에 쓰기 �
 ```json
 {
     "application/x-hwp": "x-office/document",
-    "application/hwp+zip": "x-office/document"
+    "application/hwp+zip": "x-office/document",
+    "application/vnd.hancom.hwpml": "x-office/document"
 }
 ```
 
@@ -269,7 +273,7 @@ sudo -u www-data php occ maintenance:mimetype:update-db --repair-filecache
 - [x] 파일 목록 썸네일
 - [x] rhwp 0.9 업데이트 — 0.9.1과 0.9.2는 수식이 깨져서 건너뛰고 0.9.3으로 올렸습니다. 자세한 내용: [docs/rhwp-0.9-equations.md](docs/rhwp-0.9-equations.md)
 - [ ] Nextcloud 36 정식 지원 (코드는 준비 완료, 출시 후 확인)
-- [ ] 한국어 외 번역 추가
+- [x] 한국어 외 번역 추가 (어색한 표현을 발견하면 알려 주세요)
 
 아이디어나 요청은 [Issues](https://github.com/azxcv24/nextcloud_hwp_viewer/issues)에 남겨 주세요.
 
@@ -281,6 +285,7 @@ npm run watch          # 소스를 고치면 js/ 를 다시 빌드
 npm run lint           # ESLint
 npm run stylelint      # Stylelint
 npm run test:unit      # JavaScript 단위 테스트
+npm run l10n           # l10n/*.json 을 고친 뒤 l10n/*.js 다시 만들기
 npm run notices        # 빌드 결과로 THIRD_PARTY_NOTICES.md 와 third_party/ 갱신
 npm run test:e2e:demo  # 온라인 데모 E2E (npm run build:demo 후)
 scripts/e2e-nextcloud.sh 35   # Nextcloud 35를 Docker로 띄워 E2E (npm run build 후)
@@ -325,7 +330,7 @@ src/
 ├── init.js, viewerElement.js    Viewer 핸들러 등록 (Nextcloud 36 이상)
 ├── views/HwpViewer.vue          뷰어 화면 (쪽 렌더링, 도구 막대, 검색, 암호 입력)
 └── services/                    rhwp 로딩, 글자 위치와 검색, 텍스트 레이어, 인쇄, 오류 판별
-l10n/                            번역 (한국어)
+l10n/                            번역 (.json 이 원본)
 demo/                            온라인 데모 (같은 뷰어 컴포넌트, GitHub Pages)
 tests/                           PHPUnit·JavaScript 단위 테스트, 브라우저 E2E 테스트
 scripts/                         라이선스 고지 생성, E2E 서버 실행

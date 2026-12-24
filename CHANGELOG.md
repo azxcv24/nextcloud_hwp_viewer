@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and `Ctrl` + `A` copies the whole document.
 - Search in the document with `Ctrl` + `F`: finds text in the body, tables, headers, footers and
   equations, highlights every match and stays responsive on documents with hundreds of pages.
+- Links in documents work: web and mail addresses open in a new tab, bookmark links scroll in the document.
+  Other targets, such as scripts, programs and local files, are never opened.
+- Zoom with two fingers on phones and tablets.
+- Open `.hml` (the XML format of Hangul) and `.hwt` (templates) files.
 - Print all pages in the paper size of the document, or save them as PDF from the print dialog.
 - Thumbnails in the file list, made from the picture of the first page that Hangul stores in
   documents. Password-protected documents keep their icon.
@@ -31,7 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with the same viewer component and a sample document written for the demo.
 - End-to-end tests in a real browser for Nextcloud 31 to 35 and for the online demo, which is also
   tested in Firefox and WebKit. They fail when an rhwp update draws equations with Hancom font code points.
-- Unit tests for the text and search code, and for reading damaged documents on the server.
+- Translations: Japanese, Chinese (simplified), German, French and Spanish.
+- Unit tests for the text, search and link code, for the translations, and for reading damaged documents on the server.
 - Dependabot for npm, Composer and GitHub Actions updates.
 
 ### Changed
@@ -40,6 +45,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   numbers more like Hangul. The renderer grew to 30 MB (11.5 MB compressed); browsers cache it.
   See [docs/rhwp-0.9-equations.md](docs/rhwp-0.9-equations.md) for why 0.9.1 and 0.9.2 were skipped.
 - `third_party/rhwp/` now contains the license texts of everything in the renderer and is checked in CI.
+
+### Fixed
+
+- `Ctrl` + mouse wheel did not zoom while the pointer was over the document.
+- Zooming keeps the place under the pointer instead of jumping to another part of the document.
 
 ### Security
 

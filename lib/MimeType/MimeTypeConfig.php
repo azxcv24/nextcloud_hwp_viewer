@@ -15,11 +15,15 @@ namespace OCA\HwpViewerApp\MimeType;
 final class MimeTypeConfig {
 	/**
 	 * Extension => MIME type registered by this app.
-	 * Keep in sync with HWP_MIMES in src/main.js.
+	 * Keep in sync with HWP_MIMES in src/mimes.js.
 	 */
 	public const MAPPINGS = [
 		'hwp' => 'application/x-hwp',
 		'hwpx' => 'application/hwp+zip',
+		// Templates, the same format as .hwp
+		'hwt' => 'application/x-hwp',
+		// The XML format of Hangul
+		'hml' => 'application/vnd.hancom.hwpml',
 	];
 
 	/** Existing core icon used for HWP files in the file list. */

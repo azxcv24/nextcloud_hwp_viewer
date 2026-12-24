@@ -46,7 +46,7 @@ SPDX-License-Identifier = "MIT"
 
 # Demo sample written with the rhwp editing API (see demo/sample/build-sample.js)
 [[annotations]]
-path = ["demo/sample/sample.hwp", "demo/.nojekyll", "tests/e2e/fixtures/password.hwp", "tests/e2e/fixtures/sample.hwpx"]
+path = ["demo/sample/sample.hwp", "demo/.nojekyll", "tests/e2e/fixtures/password.hwp", "tests/e2e/fixtures/sample.hwpx", "tests/e2e/fixtures/sample.hml"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "bk <jeon@bokwang.dev>"
 SPDX-License-Identifier = "CC0-1.0"

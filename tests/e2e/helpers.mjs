@@ -147,7 +147,7 @@ export function viewerSteps(page) {
 
 		['search with Ctrl+F finds text on other pages', async () => {
 			await page.keyboard.press('Control+f')
-			await searchInput.fill('오픈소스')
+			await searchInput.fill('프로젝트')
 			await page.waitForFunction(() => /^1 \/ \d+$/.test(document.querySelector('.hwp-viewer__search-count')?.textContent.trim()), null, { timeout: 15000 })
 			await page.waitForFunction(() => document.querySelector('.hwp-viewer__page-input')?.value === '3', null, { timeout: 10000 })
 			const mark = await page.locator('.hwp-viewer__match--current').boundingBox()
@@ -168,6 +168,35 @@ export function viewerSteps(page) {
 			await page.keyboard.press('Escape')
 			await searchInput.waitFor({ state: 'detached', timeout: 5000 })
 			assert(await page.locator('.hwp-viewer__toolbar').count() === 1, 'the viewer was closed too')
+		}],
+
+		['Ctrl and the mouse wheel zoom the document at the pointer', async () => {
+			const label = page.locator('.hwp-viewer__zoom-label')
+			const word = page.locator('.hwp-viewer__match, .hwp-viewer__page[data-page="2"] .hwp-viewer__paragraph span').first()
+			const before = await word.boundingBox()
+			const zoom = await label.innerText()
+			await page.mouse.move(before.x + 2, before.y + 2)
+			await page.keyboard.down('Control')
+			await page.mouse.wheel(0, -100)
+			await page.keyboard.up('Control')
+			await page.waitForFunction((zoom) => document.querySelector('.hwp-viewer__zoom-label').textContent.trim() !== zoom, zoom, { timeout: 5000 })
+			await page.waitForTimeout(100)
+			const after = await word.boundingBox()
+			assert(after.width > before.width, 'the text did not get larger')
+			// Horizontally the page stays centered as long as it fits
+			assert(Math.abs(after.y - before.y) < 3, `the text moved from ${before.y} to ${after.y}`)
+			await page.locator('.hwp-viewer__scroller').focus()
+			await page.keyboard.press('0')
+		}],
+
+		['links open in a new tab, bookmarks scroll in the document', async () => {
+			const link = page.locator('.hwp-viewer__page[data-page="2"] .hwp-viewer__links a').first()
+			assert(await link.getAttribute('href') === 'https://github.com/azxcv24/nextcloud_hwp_viewer', `the link goes to ${await link.getAttribute('href')}`)
+			assert(await link.getAttribute('rel') === 'noopener noreferrer' && await link.getAttribute('target') === '_blank', 'the link does not open separately')
+			await page.locator('.hwp-viewer__page-input').fill('2')
+			await page.keyboard.press('Enter')
+			await page.locator('.hwp-viewer__page[data-page="1"] .hwp-viewer__links span').first().click()
+			await page.waitForFunction(() => document.querySelector('.hwp-viewer__page-input')?.value === '3', null, { timeout: 5000 })
 		}],
 
 		['print all pages of the document', async () => {

@@ -127,6 +127,52 @@ export function createHighlightLayer(page, matches, current) {
 }
 
 /**
+ * @param {{width: number, height: number}} page page size
+ * @param {Array<object>} links links on the page, see links.js
+ * @param {Function} openBookmark called with the name of a bookmark that was clicked
+ * @return {HTMLElement}
+ */
+export function createLinkLayer(page, links, openBookmark) {
+	const layer = createLayer('hwp-viewer__links', page)
+	for (const link of links) {
+		const anchor = document.createElement('a')
+		anchor.setAttribute('aria-label', link.text)
+		if (link.url) {
+			anchor.href = link.url
+			anchor.target = '_blank'
+			anchor.rel = 'noopener noreferrer'
+			// The text can claim to be another address
+			anchor.title = link.url
+		} else {
+			anchor.href = '#'
+			anchor.title = link.bookmark
+			anchor.addEventListener('click', (event) => {
+				event.preventDefault()
+				openBookmark(link.bookmark)
+			})
+		}
+		// A link can continue on the next line. The element covers all of it, so
+		// that the browser scrolls to the right place when it gets the focus.
+		const left = Math.min(...link.rects.map((rect) => rect.x))
+		const top = Math.min(...link.rects.map((rect) => rect.y))
+		anchor.style.left = `${left}px`
+		anchor.style.top = `${top}px`
+		anchor.style.width = `${Math.max(...link.rects.map((rect) => rect.x + rect.width)) - left}px`
+		anchor.style.height = `${Math.max(...link.rects.map((rect) => rect.y + rect.height)) - top}px`
+		for (const rect of link.rects) {
+			const area = document.createElement('span')
+			area.style.left = `${rect.x - left}px`
+			area.style.top = `${rect.y - top}px`
+			area.style.width = `${rect.width}px`
+			area.style.height = `${rect.height}px`
+			anchor.append(area)
+		}
+		layer.append(anchor)
+	}
+	return layer
+}
+
+/**
  * The selected text of the document. Browsers disagree on line breaks
  * between absolutely positioned elements, so it is put together here.
  *

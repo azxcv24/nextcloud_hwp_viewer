@@ -6,6 +6,8 @@
 // The text of a document with its position on each page, as reported by rhwp.
 // Used for selecting, copying, searching and for screen readers.
 
+import { placeOfRun } from './links.js'
+
 /**
  * @typedef {object} Run
  * A piece of text on one line with a single character format.
@@ -16,6 +18,7 @@
  * @property {number} width width
  * @property {number} height height of the line
  * @property {number} fontSize font size
+ * @property {number|undefined} charStart position in the paragraph as stored, in characters
  * @property {number[]} edges left edge of each character relative to x, and the right edge of the last one
  */
 
@@ -30,6 +33,7 @@
  * @typedef {object} Paragraph
  * @property {string} text the text of all runs
  * @property {Run[]} runs the runs
+ * @property {string} place identifies the paragraph in the document
  * @property {{table: string, row: number, col: number, rowSpan: number, colSpan: number}|null} cell the table cell it is in
  */
 
@@ -235,13 +239,14 @@ export class DocumentText {
 			const path = run.cellPath ? JSON.stringify(run.cellPath) : ''
 			const key = [run.secIdx, run.parentParaIdx, path, run.paraIdx].join('/')
 			if (key !== currentKey) {
-				current = { text: '', runs: [], cell: path ? this.readCell(run, path, cells) : null }
+				current = { text: '', runs: [], place: placeOfRun(run), cell: path ? this.readCell(run, path, cells) : null }
 				currentKey = key
 				paragraphs.push(current)
 			}
 			current.runs.push({
 				text,
 				start: current.text.length,
+				charStart: run.charStart,
 				x: run.x,
 				y: run.y,
 				width: run.w,

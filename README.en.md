@@ -40,11 +40,12 @@ running as WebAssembly. Documents are **never sent to an external service**.
 
 | | |
 |---|---|
-| 📄 **One click** | Click a `.hwp` / `.hwpx` file in the Files app and it opens in the Nextcloud Viewer |
+| 📄 **One click** | Click a `.hwp` / `.hwpx` file (or `.hwt`, `.hml`) in the Files app and it opens in the Nextcloud Viewer |
 | 🧩 **Faithful rendering** | Tables, images, equations, columns, headers, footers and footnotes (as supported by rhwp) |
-| 🔍 **Viewer tools** | Previous/next page, page number input, zoom, fit to width, `Ctrl` + wheel zoom |
+| 🔍 **Viewer tools** | Previous/next page, page number input, zoom, fit to width, zoom with `Ctrl` + wheel or two fingers |
 | ✂️ **Select and copy** | Select text with the mouse, paste tables cell by cell into a spreadsheet, copy the whole document with `Ctrl` + `A` |
 | 🔎 **Search** | `Ctrl` + `F` finds text everywhere, including tables and equations, and highlights every match |
+| 🌐 **Links** | Web and mail addresses open in a new tab, bookmark links scroll in the document |
 | 🖨️ **Print** | Prints all pages in the paper size of the document, or saves them as PDF from the print dialog |
 | 🖼️ **Thumbnails** | The file list shows the picture of the first page that Hangul stores in the document (not for protected documents) |
 | ♿ **Accessible** | Screen readers get paragraphs, tables, equations and picture descriptions; navigation, zoom, search and printing work with the keyboard |
@@ -52,7 +53,7 @@ running as WebAssembly. Documents are **never sent to an external service**.
 | 🔗 **Share links** | Works for recipients of public share links (files and folders) |
 | ⚡ **Lightweight** | Only the pages on screen are drawn; the renderer is downloaded once, on first use |
 | 🛡️ **Secure** | The WebAssembly CSP exception is added only to pages that show the viewer |
-| 🇰🇷 **Korean** | Korean translation included |
+| 🇰🇷 **Translations** | Korean, English, Japanese, Chinese (simplified), German, French, Spanish |
 
 ## Screenshots
 
@@ -112,12 +113,12 @@ sudo -u www-data php /var/www/nextcloud/occ app:enable hwpviewerapp
 
 | Nextcloud | Status |
 |-----------|--------|
-| 31 to 35 | ✅ Supported — E2E tests pass on 31.0.14, 32.0.15, 33.0.11, 34.0.6 and 35.0.3 |
+| 31 to 35 | ✅ Supported — E2E tests pass on 31.0.14, 32.0.15, 33.0.12, 34.0.7 and 35.0.4 |
 | 36 | 🧪 Ready — E2E tests pass on the development version of 2026-12-23. It will be added to the supported versions after its release |
 
 The [E2E tests](.github/workflows/e2e.yml) start each Nextcloud version for every commit and check in a real browser:
 upload, MIME type registration, thumbnails, opening documents, page navigation and zoom, equations, selecting and
-copying text, search, printing, content for screen readers, password-protected and damaged files, public share links
+copying text, search, links, printing, content for screen readers, password-protected and damaged files, public share links
 and the scope of the CSP rule. The next version of Nextcloud is checked [every week](.github/workflows/nextcloud-next.yml).
 
 Current versions of Chrome, Edge, Firefox and Safari are supported. The online demo, which uses the same viewer,
@@ -209,7 +210,9 @@ Create these two files by hand, then update the stored files.
 ```json
 {
     "hwp": ["application/x-hwp"],
-    "hwpx": ["application/hwp+zip"]
+    "hwpx": ["application/hwp+zip"],
+    "hwt": ["application/x-hwp"],
+    "hml": ["application/vnd.hancom.hwpml"]
 }
 ```
 
@@ -218,7 +221,8 @@ Create these two files by hand, then update the stored files.
 ```json
 {
     "application/x-hwp": "x-office/document",
-    "application/hwp+zip": "x-office/document"
+    "application/hwp+zip": "x-office/document",
+    "application/vnd.hancom.hwpml": "x-office/document"
 }
 ```
 
@@ -279,7 +283,7 @@ out or save an empty one. Password-protected documents only get an icon on purpo
 - [x] Thumbnails in the file list
 - [x] rhwp 0.9 — skipped 0.9.1 and 0.9.2, which break equations, and updated to 0.9.3. Details: [docs/rhwp-0.9-equations.md](docs/rhwp-0.9-equations.md)
 - [ ] Official support for Nextcloud 36 (the code is ready, to be checked after its release)
-- [ ] More translations
+- [x] More translations (please tell us about awkward wording)
 
 Ideas and requests are welcome in the [issues](https://github.com/azxcv24/nextcloud_hwp_viewer/issues).
 
@@ -291,6 +295,7 @@ npm run watch          # rebuild js/ on changes
 npm run lint           # ESLint
 npm run stylelint      # Stylelint
 npm run test:unit      # JavaScript unit tests
+npm run l10n           # write l10n/*.js after changing l10n/*.json
 npm run notices        # regenerate THIRD_PARTY_NOTICES.md and third_party/ from the build
 npm run test:e2e:demo  # E2E test of the online demo (after npm run build:demo)
 scripts/e2e-nextcloud.sh 35   # start Nextcloud 35 in Docker and run the E2E test (after npm run build)
@@ -335,7 +340,7 @@ src/
 ├── init.js, viewerElement.js    Registers the Viewer handler (Nextcloud 36 and newer)
 ├── views/HwpViewer.vue          The viewer (page rendering, toolbar, password prompt)
 └── services/                    Loading rhwp, text positions and search, text layer, printing, errors
-l10n/                            Translations (Korean)
+l10n/                            Translations (.json is the source)
 demo/                            Online demo (same viewer component, GitHub Pages)
 tests/                           PHPUnit and JavaScript unit tests, E2E tests in a browser
 scripts/                         License notices, E2E test server

@@ -5,19 +5,19 @@
 
 /**
  * MIME types that open in this viewer.
- * The first two are the ones this app registers for .hwp and .hwpx
- * (see lib/MimeType/MimeTypeConfig.php), the rest are other names in use
+ * The first three are the ones this app registers for .hwp, .hwt, .hwpx and
+ * .hml (see lib/MimeType/MimeTypeConfig.php), the rest are other names in use
  * that an admin may already have mapped.
  */
 export const HWP_MIMES = [
 	'application/x-hwp',
 	'application/hwp+zip',
+	'application/vnd.hancom.hwpml',
 	'application/haansofthwp',
 	'application/vnd.hancom.hwp',
 	'application/x-hwpx',
 	'application/haansofthwpx',
 	'application/vnd.hancom.hwpx',
-	'application/vnd.hancom.hwpml',
 ]
 
 /**

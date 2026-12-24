@@ -36,7 +36,7 @@
 			<label class="demo__drop" :class="{ 'demo__drop--active': dragging }">
 				<input class="demo__file-input"
 					type="file"
-					accept=".hwp,.hwpx,.hml"
+					accept=".hwp,.hwpx,.hwt,.hml"
 					@change="onPick">
 				<svg class="demo__drop-icon" viewBox="0 0 24 24" aria-hidden="true"><path :d="icons.upload" /></svg>
 				<span class="demo__drop-title">{{ m.drop }}</span>
@@ -100,7 +100,7 @@ import { messages } from './i18n.js'
 import sampleUrl from './sample/sample.hwp'
 
 const REPO_URL = 'https://github.com/azxcv24/nextcloud_hwp_viewer'
-const EXTENSIONS = ['hwp', 'hwpx', 'hml']
+const EXTENSIONS = ['hwp', 'hwpx', 'hwt', 'hml']
 
 let fileCounter = 0
 

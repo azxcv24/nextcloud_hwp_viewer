@@ -81,6 +81,35 @@ await runSteps([page], [
 		}
 	}],
 
+	['two fingers zoom the document', async () => {
+		if (browser.browserType().name() !== 'chromium') {
+			// Only Chromium lets tests move two fingers
+			return
+		}
+		const phone = await browser.newContext({ viewport: { width: 360, height: 700 }, hasTouch: true, isMobile: true })
+		const touched = await phone.newPage()
+		await touched.goto(URL_)
+		await touched.locator('.demo__button--secondary').click()
+		await touched.locator('.hwp-viewer__page canvas').first().waitFor({ timeout: 60000 })
+		const word = touched.locator('.hwp-viewer__paragraph span', { hasText: '셀, 테두리' }).first()
+		const before = await word.boundingBox()
+		const session = await phone.newCDPSession(touched)
+		const move = (type, distance) => session.send('Input.dispatchTouchEvent', {
+			type,
+			touchPoints: type === 'touchEnd' ? [] : [-distance, distance].map((offset, id) => ({ x: before.x + 4 + offset, y: before.y + 4, id })),
+		})
+		await move('touchStart', 30)
+		for (let distance = 33; distance <= 60; distance += 3) {
+			await move('touchMove', distance)
+		}
+		await move('touchEnd')
+		await touched.waitForTimeout(300)
+		const after = await word.boundingBox()
+		assert(Math.abs(after.width / before.width - 2) < 0.1, `the text is ${(after.width / before.width).toFixed(2)} times as large, expected 2`)
+		assert(Math.abs(after.x - before.x) < 8 && Math.abs(after.y - before.y) < 8, `the text moved from ${before.x},${before.y} to ${after.x},${after.y}`)
+		await phone.close()
+	}],
+
 	['no JavaScript errors on the page', async () => {
 		assert(errors.length === 0, errors.join('\n'))
 	}],

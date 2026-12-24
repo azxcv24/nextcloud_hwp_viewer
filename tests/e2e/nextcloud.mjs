@@ -126,15 +126,22 @@ await runSteps([page, publicPage], [
 		await dav('MKCOL', DAV)
 		await dav('PUT', `${DAV}/sample.hwp`, fs.readFileSync(SAMPLE))
 		await dav('PUT', `${DAV}/sample.hwpx`, fs.readFileSync(`${FIXTURES}/sample.hwpx`))
+		await dav('PUT', `${DAV}/sample.hml`, fs.readFileSync(`${FIXTURES}/sample.hml`))
+		await dav('PUT', `${DAV}/template.hwt`, fs.readFileSync(SAMPLE))
 		await dav('PUT', `${DAV}/password.hwp`, fs.readFileSync(`${FIXTURES}/password.hwp`))
 		await dav('PUT', `${DAV}/broken.hwp`, 'this is not an HWP document')
 	}],
 
-	['.hwp and .hwpx files get the MIME types registered by the app', async () => {
-		const hwp = await contentType('sample.hwp')
-		assert(hwp === 'application/x-hwp', `content type of .hwp is ${hwp}`)
-		const hwpx = await contentType('sample.hwpx')
-		assert(hwpx === 'application/hwp+zip', `content type of .hwpx is ${hwpx}`)
+	['files get the MIME types registered by the app', async () => {
+		for (const [name, expected] of [
+			['sample.hwp', 'application/x-hwp'],
+			['sample.hwpx', 'application/hwp+zip'],
+			['sample.hml', 'application/vnd.hancom.hwpml'],
+			['template.hwt', 'application/x-hwp'],
+		]) {
+			const type = await contentType(name)
+			assert(type === expected, `content type of ${name} is ${type}`)
+		}
 	}],
 
 	['thumbnails show the first page, but not of protected documents', async () => {
@@ -195,11 +202,13 @@ await runSteps([page, publicPage], [
 		await closeViewer()
 	}],
 
-	['open an HWPX document', async () => {
-		await openFile('sample.hwpx')
-		await page.locator('.hwp-viewer__page canvas').first().waitFor({ timeout: 60000 })
-		await page.locator('.hwp-viewer__paragraph', { hasText: 'HWP Viewer 데모 문서' }).first().waitFor({ state: 'attached', timeout: 5000 })
-		await closeViewer()
+	['open HWPX, HML and HWT documents', async () => {
+		for (const name of ['sample.hwpx', 'sample.hml', 'template.hwt']) {
+			await openFile(name)
+			await page.locator('.hwp-viewer__page canvas').first().waitFor({ timeout: 60000 })
+			await page.locator('.hwp-viewer__paragraph', { hasText: 'HWP Viewer 데모 문서' }).first().waitFor({ state: 'attached', timeout: 5000 })
+			await closeViewer()
+		}
 	}],
 
 	['ask for the password of a protected document', async () => {
