@@ -23,12 +23,12 @@ Its builds also contain the third-party software listed here, with their license
 | [@nextcloud/l10n](https://github.com/nextcloud-libraries/nextcloud-l10n#readme) | 3.4.1 | GPL-3.0-or-later | `js/hwpviewerapp-init.js`, `js/hwpviewerapp-main.js` |
 | [@nextcloud/router](https://github.com/nextcloud-libraries/nextcloud-router#readme) | 3.2.0 | GPL-3.0-or-later | `js/hwpviewerapp-init.js`, `js/hwpviewerapp-main.js` |
 | [@rhwp/core](https://edwardkim.github.io/rhwp/) | 0.9.3 | MIT | `js/hwpviewerapp-vendors-node_modules_rhwp_core_rhwp_js.js` |
-| [axios](https://axios-http.com) | 1.20.0 | MIT | `js/hwpviewerapp-main.js`, `js/hwpviewerapp-vendors-node_modules_mdi_js_mdi_js-node_modules_css-loader_dist_runtime_api_js-node_modules_c-465082.js` |
+| [axios](https://axios-http.com) | 1.23.0 | MIT | `js/hwpviewerapp-main.js`, `js/hwpviewerapp-vendors-node_modules_mdi_js_mdi_js-node_modules_css-loader_dist_runtime_api_js-node_modules_c-465082.js` |
 | [css-loader](https://github.com/webpack/css-loader) | 7.1.5 | MIT | `js/hwpviewerapp-main.js`, `js/hwpviewerapp-vendors-node_modules_mdi_js_mdi_js-node_modules_css-loader_dist_runtime_api_js-node_modules_c-465082.js` |
-| [dompurify](https://github.com/cure53/DOMPurify) | 3.4.17 | (MPL-2.0 OR Apache-2.0) | `js/hwpviewerapp-init.js`, `js/hwpviewerapp-main.js` |
+| [dompurify](https://github.com/cure53/DOMPurify) | 3.5.2 | (MPL-2.0 OR Apache-2.0) | `js/hwpviewerapp-init.js`, `js/hwpviewerapp-main.js` |
 | [escape-html](https://github.com/component/escape-html) | 1.0.3 | MIT | `js/hwpviewerapp-init.js`, `js/hwpviewerapp-main.js` |
 | [process](https://github.com/shtylman/node-process) | 0.11.10 | MIT | `js/hwpviewerapp-main.js`, `js/hwpviewerapp-vendors-node_modules_mdi_js_mdi_js-node_modules_css-loader_dist_runtime_api_js-node_modules_c-465082.js` |
-| [semver](https://github.com/npm/node-semver) | 7.8.5 | ISC | `js/hwpviewerapp-main.js`, `js/hwpviewerapp-vendors-node_modules_mdi_js_mdi_js-node_modules_css-loader_dist_runtime_api_js-node_modules_c-465082.js` |
+| [semver](https://github.com/npm/node-semver) | 7.8.6 | ISC | `js/hwpviewerapp-main.js`, `js/hwpviewerapp-vendors-node_modules_mdi_js_mdi_js-node_modules_css-loader_dist_runtime_api_js-node_modules_c-465082.js` |
 | [style-loader](https://github.com/webpack-contrib/style-loader) | 4.0.0 | MIT | `js/hwpviewerapp-main.js`, `js/hwpviewerapp-vendors-node_modules_mdi_js_mdi_js-node_modules_css-loader_dist_runtime_api_js-node_modules_c-465082.js` |
 | [vue](https://github.com/vuejs/vue#readme) | 2.7.16 | MIT | `js/hwpviewerapp-vendors-node_modules_mdi_js_mdi_js-node_modules_css-loader_dist_runtime_api_js-node_modules_c-465082.js` |
 | [vue-loader](https://github.com/vuejs/vue-loader) | 15.11.1 | MIT | `js/hwpviewerapp-main.js`, `js/hwpviewerapp-vendors-node_modules_mdi_js_mdi_js-node_modules_css-loader_dist_runtime_api_js-node_modules_c-465082.js` |
@@ -1485,7 +1485,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### axios 1.20.0
+### axios 1.23.0
 
 License: MIT
 
@@ -1526,7 +1526,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### dompurify 3.4.17
+### dompurify 3.5.2
 
 License: (MPL-2.0 OR Apache-2.0)
 
@@ -1794,7 +1794,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-### semver 7.8.5
+### semver 7.8.6
 
 License: ISC
 

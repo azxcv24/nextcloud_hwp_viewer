@@ -41,6 +41,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   See [docs/rhwp-0.9-equations.md](docs/rhwp-0.9-equations.md) for why 0.9.1 and 0.9.2 were skipped.
 - `third_party/rhwp/` now contains the license texts of everything in the renderer and is checked in CI.
 
+### Security
+
+- Updated the bundled axios (1.23.0), DOMPurify (3.5.2) and semver (7.8.6), which fixes published
+  vulnerabilities in the versions used before.
+
 ## 0.1.1 - 2026-11-24 (not released separately, part of 0.2.0)
 
 No changes to the viewer itself. This release completes the license information
