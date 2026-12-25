@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.2.0] - 2026-12-23
+## [0.2.0] - 2026-12-25
 
 ### Added
 
@@ -76,7 +76,7 @@ of the release archive and prepares the repository for the public.
   of the Hancom equation font, which breaks equations on computers without Hancom fonts.
   See [docs/rhwp-0.9-equations.md](docs/rhwp-0.9-equations.md).
 
-## [0.1.0] - 2026-10-27
+## 0.1.0 - 2026-10-27
 
 First release.
 
@@ -94,5 +94,4 @@ First release.
 - Supports Nextcloud 31 to 35.
 
 [Unreleased]: https://github.com/azxcv24/nextcloud_hwp_viewer/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/azxcv24/nextcloud_hwp_viewer/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/azxcv24/nextcloud_hwp_viewer/releases/tag/v0.1.0
+[0.2.0]: https://github.com/azxcv24/nextcloud_hwp_viewer/releases/tag/v0.2.0
