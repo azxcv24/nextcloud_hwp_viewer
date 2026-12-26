@@ -3,34 +3,105 @@
 name: Release
 
 # Publishes a GitHub release named after <version> in appinfo/info.xml, with
-# the installable hwpviewerapp.tar.gz attached. Start it either way:
-# - Actions tab > Release > Run workflow (creates the tag, e.g. v0.1.0)
-# - push a tag that matches the version: git tag v0.1.0 && git push origin v0.1.0
+# the installable hwpviewerapp.tar.gz attached.
+#
+# This happens by itself when a commit on main has a version that was not
+# released yet, as soon as CI and E2E have passed for it. To release a new
+# version, change the version and the changelog on main. A release that is
+# deleted comes back with the next commit, unless the version changes.
+#
+# It can also be started by hand, without waiting for the tests:
+# - Actions tab > Release > Run workflow (creates the tag, e.g. v1.2.3)
+# - push a tag that matches the version: git tag v1.2.3 && git push origin v1.2.3
 on:
+  workflow_run:
+    workflows: [CI, E2E]
+    types: [completed]
+    branches: [main]
   push:
     tags:
       - 'v*'
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+
+# CI and E2E can finish at the same time
+concurrency:
+  group: release
 
 jobs:
-  release:
+  check:
+    name: Is there something to release?
     runs-on: ubuntu-latest
+    # "branches" above also matches pull requests from a branch called main in
+    # a fork. Their code must never run with write access.
+    if: >-
+      github.event_name != 'workflow_run' || (
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_repository.full_name == github.repository
+      )
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      release: ${{ steps.check.outputs.release }}
+      tag: ${{ steps.check.outputs.tag }}
+      sha: ${{ steps.check.outputs.sha }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
-      - name: Read the app version
-        id: version
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          sha=$(git rev-parse HEAD)
           version=$(sed -n 's:.*<version>\(.*\)</version>.*:\1:p' appinfo/info.xml)
           tag="v$version"
-          if [ "$GITHUB_EVENT_NAME" = "push" ] && [ "$GITHUB_REF_NAME" != "$tag" ]; then
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Unexpected version \"$version\" in appinfo/info.xml"
+            exit 1
+          fi
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF_NAME" != "$tag" ]; then
             echo "::error::Tag $GITHUB_REF_NAME does not match version $version in appinfo/info.xml"
             exit 1
           fi
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+          release=true
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "$tag is already released."
+            release=false
+          elif [ "$GITHUB_EVENT_NAME" = workflow_run ]; then
+            for workflow in ci.yml e2e.yml; do
+              result=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$sha&branch=main&event=push" \
+                --jq '.workflow_runs[0] | .conclusion // .status // "missing"')
+              echo "$workflow: $result"
+              if [ "$result" != success ]; then
+                release=false
+              fi
+            done
+          fi
+          echo "Release $tag from $sha: $release"
+          {
+            echo "release=$release"
+            echo "tag=$tag"
+            echo "sha=$sha"
+          } >> "$GITHUB_OUTPUT"
+
+  release:
+    name: Publish
+    needs: check
+    if: needs.check.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.check.outputs.sha }}
 
       - uses: actions/setup-node@v7
         with:
@@ -42,22 +113,11 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.version.outputs.tag }}
+          TAG: ${{ needs.check.outputs.tag }}
+          SHA: ${{ needs.check.outputs.sha }}
         run: |
-          cat > release-notes.md <<'EOF'
-          ## 설치 / Installation
-
-          ```bash
-          curl -LO https://github.com/${{ github.repository }}/releases/download/${{ steps.version.outputs.tag }}/hwpviewerapp.tar.gz
-          tar -xzf hwpviewerapp.tar.gz -C /var/www/nextcloud/custom_apps/
-          sudo -u www-data php occ app:enable hwpviewerapp
-          ```
-
-          Nextcloud 31 ~ 35 를 지원합니다. 변경 내용은 CHANGELOG.md, 자세한 안내는 README 를 참고하세요.
-          Supports Nextcloud 31 to 35. See CHANGELOG.md for changes and README.en.md for details.
-          EOF
+          node scripts/release-notes.mjs "$GITHUB_REPOSITORY" > release-notes.md
           gh release create "$TAG" build/artifacts/hwpviewerapp.tar.gz \
             --title "$TAG" \
-            --target "$GITHUB_SHA" \
-            --notes-file release-notes.md \
-            --generate-notes
+            --target "$SHA" \
+            --notes-file release-notes.md

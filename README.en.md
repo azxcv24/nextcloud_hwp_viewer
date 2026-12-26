@@ -350,8 +350,9 @@ third_party/rhwp/                Licenses of rhwp and what it contains
 ### Releasing
 
 1. Bump the version in `appinfo/info.xml` and `package.json`, update `CHANGELOG.md` and merge to `main`.
-2. Run **Actions → Release → Run workflow** on GitHub (branch `main`), or push a tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
-3. GitHub Actions builds `hwpviewerapp.tar.gz` and attaches it to the release.
+2. Once the CI and E2E tests have passed, GitHub Actions builds `hwpviewerapp.tar.gz` and publishes the release with the changes from `CHANGELOG.md`.
+
+To release without waiting for the tests, run **Actions → Release → Run workflow** on GitHub (branch `main`).
 
 ## Contributing
 

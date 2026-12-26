@@ -340,8 +340,9 @@ third_party/rhwp/                rhwp와 그 안에 든 구성 요소의 라이�
 ### 릴리스
 
 1. `appinfo/info.xml` 과 `package.json` 의 버전을 올리고 `CHANGELOG.md` 를 정리해 `main` 에 반영합니다.
-2. GitHub의 **Actions → Release → Run workflow** (`main`) 를 실행하거나 `git tag vX.Y.Z && git push origin vX.Y.Z` 로 태그를 푸시합니다.
-3. GitHub Actions가 `hwpviewerapp.tar.gz` 를 빌드해 Releases 에 올립니다.
+2. CI와 E2E 테스트가 통과하면 GitHub Actions가 `hwpviewerapp.tar.gz` 를 빌드하고, `CHANGELOG.md` 의 변경 내용과 함께 Releases 에 자동으로 올립니다.
+
+테스트를 기다리지 않고 바로 올리려면 GitHub의 **Actions → Release → Run workflow** (`main`) 를 실행하세요.
 
 ## 기여
 
