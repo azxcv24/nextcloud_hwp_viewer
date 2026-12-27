@@ -55,29 +55,36 @@ running as WebAssembly. Documents are **never sent to an external service**.
 | 🛡️ **Secure** | The WebAssembly CSP exception is added only to pages that show the viewer |
 | 🇰🇷 **Translations** | Korean, English, Japanese, Chinese (simplified), German, French, Spanish |
 
-## Screenshots
-
-| Search | Thumbnails in the file list |
-|---|---|
-| ![Matches highlighted in a document with tables](screenshots/search.png) | ![HWP files with thumbnails in the file list](screenshots/files.png) |
-
 ## Installation
 
 > [!IMPORTANT]
 > The app folder inside Nextcloud must be named after the app id, **`hwpviewerapp`**.
 > Nextcloud does not find the app in a folder named like the repository (`nextcloud_hwp_viewer`).
 
-### From a release (recommended)
+### 1. Add the app files
+
+Get `hwpviewerapp.tar.gz` from the [release page](https://github.com/azxcv24/nextcloud_hwp_viewer/releases/latest) and extract it in the apps folder of your Nextcloud server.
 
 ```bash
-cd /var/www/nextcloud/custom_apps
+cd /var/www/nextcloud/custom_apps      # or /var/www/nextcloud/apps, if this folder does not exist
 curl -LO https://github.com/azxcv24/nextcloud_hwp_viewer/releases/latest/download/hwpviewerapp.tar.gz
 tar -xzf hwpviewerapp.tar.gz && rm hwpviewerapp.tar.gz
 chown -R www-data:www-data hwpviewerapp
+```
+
+### 2. Enable the app
+
+Log in as an admin, open your profile menu at the top right → **Apps** → **Disabled apps**, and click **Enable** next to **HWP Viewer**.
+
+![The Enable button next to HWP Viewer in the app management](screenshots/install.png)
+
+Or enable it on the command line:
+
+```bash
 sudo -u www-data php /var/www/nextcloud/occ app:enable hwpviewerapp
 ```
 
-You can also enable the app from **Apps** in the Nextcloud admin interface after extracting it.
+That is all. There is nothing to configure, and HWP files that were already stored open as well.
 
 <details>
 <summary>With the official <code>nextcloud</code> Docker image</summary>
@@ -108,6 +115,61 @@ sudo -u www-data php /var/www/nextcloud/occ app:enable hwpviewerapp
 `make package` builds the installable `build/artifacts/hwpviewerapp.tar.gz`.
 
 </details>
+
+### Updating
+
+Replace the app folder with the new version and run `occ upgrade`.
+
+```bash
+cd /var/www/nextcloud/custom_apps
+curl -LO https://github.com/azxcv24/nextcloud_hwp_viewer/releases/latest/download/hwpviewerapp.tar.gz
+rm -rf hwpviewerapp && tar -xzf hwpviewerapp.tar.gz && rm hwpviewerapp.tar.gz
+chown -R www-data:www-data hwpviewerapp
+sudo -u www-data php /var/www/nextcloud/occ upgrade
+```
+
+### Removing
+
+```bash
+sudo -u www-data php /var/www/nextcloud/occ app:remove hwpviewerapp
+```
+
+This removes the app folder and the file types the app registered. Your documents stay.
+
+## Usage
+
+### Opening documents
+
+Click a Hangul document in the file list. The thumbnail shows its first page. Protected documents open after you enter the password.
+
+![HWP files with thumbnails in the file list](screenshots/files.png)
+
+### Toolbar
+
+![The toolbar with numbers](docs/images/toolbar.png)
+
+| Number | What it does | Keyboard and mouse |
+|:---:|---|---|
+| 1, 3 | Previous and next page | Scrolling works too |
+| 2 | Go to a page | Type the page number and press `Enter` |
+| 4, 5 | Zoom out and in | `-`, `+`, `Ctrl` + wheel, two fingers. `0` returns to 100% |
+| 6 | Fit to width | |
+| 7 | Search in the document | `Ctrl` + `F`. `Enter` next match, `Shift` + `Enter` previous match, `Esc` closes the search |
+| 8 | Print | `Ctrl` + `P`. The print dialog can also save a PDF |
+
+Select text with the mouse and copy it with `Ctrl` + `C`. On macOS, use `Cmd` instead of `Ctrl` for the shortcuts, and pinch on the trackpad to zoom.
+
+### Searching
+
+Matches are marked in yellow, the current one in orange.
+
+![Matches highlighted in a document with tables](screenshots/search.png)
+
+### Share links and phones
+
+People who receive a public share link can read the document in their browser, without an account or Hangul. This works on phones, too.
+
+<img src="screenshots/phone.png" width="300" alt="An HWP document from a share link on a phone">
 
 ## Compatibility
 

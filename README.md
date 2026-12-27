@@ -54,29 +54,36 @@ SPDX-License-Identifier: CC0-1.0
 | 🛡️ **보안** | WebAssembly 실행 권한(CSP)을 뷰어가 뜨는 페이지에만 최소로 추가 |
 | 🇰🇷 **번역** | 한국어, 영어, 일본어, 중국어(간체), 독일어, 프랑스어, 스페인어 |
 
-## 스크린샷
-
-| 문서에서 찾기 | 파일 목록 썸네일 |
-|---|---|
-| ![표가 많은 문서에서 낱말을 찾은 화면](screenshots/search.png) | ![파일 목록에 썸네일로 표시된 HWP 파일](screenshots/files.png) |
-
 ## 설치
 
 > [!IMPORTANT]
 > Nextcloud의 앱 폴더 이름은 앱 ID와 같은 **`hwpviewerapp`** 이어야 합니다.
 > 저장소 이름(`nextcloud_hwp_viewer`) 그대로 두면 Nextcloud가 앱을 인식하지 못합니다.
 
-### 릴리스 파일로 설치 (권장)
+### 1. 앱 파일 넣기
+
+[릴리스 페이지](https://github.com/azxcv24/nextcloud_hwp_viewer/releases/latest)의 `hwpviewerapp.tar.gz` 를 받아 Nextcloud 서버의 앱 폴더에 풉니다.
 
 ```bash
-cd /var/www/nextcloud/custom_apps
+cd /var/www/nextcloud/custom_apps      # 이 폴더가 없으면 /var/www/nextcloud/apps
 curl -LO https://github.com/azxcv24/nextcloud_hwp_viewer/releases/latest/download/hwpviewerapp.tar.gz
 tar -xzf hwpviewerapp.tar.gz && rm hwpviewerapp.tar.gz
 chown -R www-data:www-data hwpviewerapp
+```
+
+### 2. 앱 켜기
+
+관리자로 로그인해서 오른쪽 위 프로필 → **앱** → **Disabled apps**(사용하지 않는 앱)를 열고, **HWP Viewer** 의 **Enable**(켜기)을 누릅니다.
+
+![앱 관리 화면에서 HWP Viewer 옆의 Enable 버튼](screenshots/install.png)
+
+명령어로 켜도 됩니다.
+
+```bash
 sudo -u www-data php /var/www/nextcloud/occ app:enable hwpviewerapp
 ```
 
-압축을 푼 뒤 관리자 화면의 **앱** 메뉴에서 켜도 됩니다.
+이제 끝입니다. 다른 설정은 필요 없고, 전에 올려 둔 한글 문서도 바로 열립니다.
 
 <details>
 <summary>Docker(공식 <code>nextcloud</code> 이미지)에서 설치</summary>
@@ -107,6 +114,61 @@ sudo -u www-data php /var/www/nextcloud/occ app:enable hwpviewerapp
 `make package` 를 실행하면 설치용 `build/artifacts/hwpviewerapp.tar.gz` 를 직접 만들 수 있습니다.
 
 </details>
+
+### 업데이트
+
+앱 폴더를 새 버전으로 바꾸고 `occ upgrade` 를 실행합니다.
+
+```bash
+cd /var/www/nextcloud/custom_apps
+curl -LO https://github.com/azxcv24/nextcloud_hwp_viewer/releases/latest/download/hwpviewerapp.tar.gz
+rm -rf hwpviewerapp && tar -xzf hwpviewerapp.tar.gz && rm hwpviewerapp.tar.gz
+chown -R www-data:www-data hwpviewerapp
+sudo -u www-data php /var/www/nextcloud/occ upgrade
+```
+
+### 제거
+
+```bash
+sudo -u www-data php /var/www/nextcloud/occ app:remove hwpviewerapp
+```
+
+앱 폴더와 함께 이 앱이 등록한 파일 형식도 정리됩니다. 저장해 둔 문서는 그대로 남습니다.
+
+## 사용법
+
+### 문서 열기
+
+파일 목록에서 한글 문서를 클릭하면 바로 열립니다. 첫 쪽이 썸네일로 보여서 찾기도 쉽습니다. 암호가 걸린 문서는 암호를 입력하면 열립니다.
+
+![파일 목록에 썸네일로 표시된 HWP 파일](screenshots/files.png)
+
+### 도구 막대
+
+![번호를 붙인 도구 막대](docs/images/toolbar.png)
+
+| 번호 | 기능 | 키보드·마우스 |
+|:---:|---|---|
+| 1, 3 | 이전 쪽, 다음 쪽 | 화면을 스크롤해도 됩니다 |
+| 2 | 원하는 쪽으로 이동 | 쪽 번호를 입력하고 `Enter` |
+| 4, 5 | 축소, 확대 | `-`, `+`, `Ctrl` + 휠, 두 손가락. `0` 을 누르면 100% |
+| 6 | 너비에 맞춤 | |
+| 7 | 문서에서 찾기 | `Ctrl` + `F`. `Enter` 다음 결과, `Shift` + `Enter` 이전 결과, `Esc` 닫기 |
+| 8 | 인쇄 | `Ctrl` + `P`. 인쇄 창에서 PDF로 저장할 수도 있습니다 |
+
+글자는 마우스로 끌어서 선택하고 `Ctrl` + `C` 로 복사합니다. macOS에서는 단축키의 `Ctrl` 대신 `Cmd` 를 누르고, 확대는 트랙패드에서 두 손가락을 벌리면 됩니다.
+
+### 문서에서 찾기
+
+찾은 낱말을 노란색으로, 지금 보고 있는 결과를 주황색으로 표시합니다.
+
+![표가 많은 문서에서 낱말을 찾은 화면](screenshots/search.png)
+
+### 공유 링크와 휴대폰
+
+Nextcloud에서 공유 링크를 만들어 보내면, 받은 사람은 로그인이나 한글 프로그램 없이 브라우저에서 바로 볼 수 있습니다. 휴대폰에서도 됩니다.
+
+<img src="screenshots/phone.png" width="300" alt="공유 링크로 받은 HWP 문서를 휴대폰에서 연 화면">
 
 ## 호환성
 
