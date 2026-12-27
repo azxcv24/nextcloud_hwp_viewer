@@ -54,6 +54,8 @@ module.exports = {
 		new CopyStaticFiles([
 			['demo/index.html', 'index.html'],
 			['docs/logo.svg', 'logo.svg'],
+			// Shown when someone shares the link
+			['screenshots/search.png', 'preview.png'],
 			// Serve the files as they are, without Jekyll
 			['demo/.nojekyll', '.nojekyll'],
 		]),
