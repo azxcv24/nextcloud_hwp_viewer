@@ -36,6 +36,13 @@ With this app, clicking an HWP file in the Nextcloud file list shows the documen
 Rendering is done by [rhwp](https://github.com/edwardkim/rhwp), an open source HWP engine written in Rust,
 running as WebAssembly. Documents are **never sent to an external service**.
 
+## How was it made?
+
+This app was made by **vibe coding**: a human decided what to build, and the code, tests and documentation were written in conversation with an AI.
+
+To not just take its word for it, every change is [tested automatically](#compatibility) in real Nextcloud 31 to 35 servers and three browser engines, and only versions that pass are released.
+Something may still have been missed, so please try the app on a test server first if yours is important, and report problems in the [issues](https://github.com/azxcv24/nextcloud_hwp_viewer/issues).
+
 ## Features
 
 | | |

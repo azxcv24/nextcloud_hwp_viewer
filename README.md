@@ -35,6 +35,13 @@ SPDX-License-Identifier: CC0-1.0
 렌더링은 Rust로 작성된 오픈소스 HWP 엔진 [rhwp](https://github.com/edwardkim/rhwp)를 WebAssembly로 실행해서 처리합니다.
 문서는 **외부 서버로 전송되지 않습니다.**
 
+## 어떻게 만들었나요?
+
+이 앱은 **바이브 코딩**으로 만들었습니다. 무엇을 만들지는 사람이 정하고, 코드와 테스트, 문서는 AI와 대화하며 작성했습니다.
+
+대신 말로만 "된다"고 하지 않도록, 바뀔 때마다 실제 Nextcloud 31 ~ 35와 세 가지 브라우저 엔진에서 [자동으로 테스트](#호환성)하고, 통과한 버전만 릴리스합니다.
+그래도 놓친 부분이 있을 수 있으니, 중요한 서버라면 테스트 서버에서 먼저 써 보시길 권합니다. 문제를 발견하면 [Issues](https://github.com/azxcv24/nextcloud_hwp_viewer/issues)에 알려 주세요.
+
 ## 주요 기능
 
 | | |
